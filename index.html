@@ -471,7 +471,7 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
 
 <main class="art-page">
   <header class="art-head">
-    <div class="art-head-row"><a class="art-logo" href="https://arshgujral.github.io/xing-z-website/" aria-label="Xing-Z website" title="Xing-Z website"></a><span style="display:flex;align-items:center;gap:8px"><a href="scrap.html" title="Delhi aluminium wire scrap tracker" style="display:inline-flex;align-items:center;height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:500;font-size:0.9rem;white-space:nowrap">Wire scrap &#8594;</a><button type="button" class="art-theme" id="theme-btn" aria-label="Switch to day mode"></button></span></div>
+    <div class="art-head-row"><a class="art-logo" href="https://arshgujral.github.io/xing-z-website/" aria-label="Xing-Z website" title="Xing-Z website"></a><button type="button" class="art-theme" id="theme-btn" aria-label="Switch to day mode"></button></div>
     <h1>Aluminium Rate Tracker</h1>
     <p class="art-status" id="status">Loading saved rates…</p>
     <p class="art-market" id="market"><span class="art-market-state" id="mkt-state"></span></p>
@@ -479,6 +479,28 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
 
   <p class="art-note" id="stale" hidden></p>
 
+  <style>
+  /* Scrap mode (Delhi aluminium wire scrap) reuses the tracker's own components, plus a few extras. */
+  :root { --mcx: #8a6d3b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mcx: #d2b06a; } }
+  :root[data-theme="dark"] { --mcx: #d2b06a; }
+  #mode-bar { margin: -6px 0 2px; }
+  #mode-bar .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; max-width: 100%; }
+  #mode-bar .seg button { border: 0; background: transparent; border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 0.92rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  #mode-bar .seg button.is-on { background: var(--accent); color: #fff; }
+  #view-scrap .art-term.is-scrap .art-big { color: var(--accent); }
+  #view-scrap .art-term.is-mcx .art-big { color: var(--mcx); }
+  #view-scrap .art-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 4px 6px 0; }
+  #view-scrap .art-key { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); }
+  #view-scrap .art-key i { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+  @media (max-width: 660px) { #view-scrap .c-note-col { display: none; } #mode-bar .seg { width: 100%; } #mode-bar .seg button { flex: 1; padding: 11px 6px; } }
+  </style>
+  <div id="mode-bar"><div class="seg" role="group" aria-label="What to track">
+    <button type="button" data-mode="wire" class="is-on">Winding wire</button>
+    <button type="button" data-mode="scrap">Aluminium scrap &middot; Delhi</button>
+  </div></div>
+
+  <div id="view-wire">
   <div class="art-gauge-mark" id="gauge-mark" aria-hidden="true"></div>
   <div class="art-gauge" id="gauge-bar">
     <span class="art-label" id="gauge-label">Gauge</span>
@@ -590,7 +612,87 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
     <p class="art-empty" id="quote-empty">No supplier quotes logged yet.</p>
   </section>
 
-  <p class="art-foot">Rates are the near-month MCX aluminium futures close in ₹/kg. This is a reference for costing and negotiation, not a live quote.</p>
+  <p class="art-foot">Rates are the near-month MCX aluminium futures close in &#8377;/kg. This is a reference for costing and negotiation, not a live quote.</p>
+  </div><!-- /view-wire -->
+
+  <div id="view-scrap" hidden>
+    <section class="art-eq" aria-label="Scrap today">
+      <div class="art-term is-scrap">
+        <span class="art-label" id="sc-label">Delhi wire scrap</span>
+        <span class="art-big"><span id="sc-val">&mdash;</span> <small>&#8377;/kg</small></span>
+        <span class="art-meta" id="sc-meta">Add today&rsquo;s rate below.</span>
+      </div>
+      <div class="art-term is-mcx">
+        <span class="art-label">MCX aluminium close</span>
+        <span class="art-big"><span id="sc-mcx">&mdash;</span> <small>&#8377;/kg</small></span>
+        <span class="art-meta" id="sc-mcx-meta">Pulled automatically.</span>
+      </div>
+      <div class="art-term">
+        <span class="art-label">Scrap vs MCX</span>
+        <span class="art-big"><span id="sc-spread">&mdash;</span></span>
+        <span class="art-meta" id="sc-spread-meta"></span>
+      </div>
+    </section>
+
+    <section class="art-signal">
+      <div class="art-signal-text">
+        <div class="art-signal-main"><span class="art-label">Buying signal</span><span class="art-pill" id="sc-pill">&mdash;</span></div>
+        <p class="art-hint" id="sc-why"></p>
+      </div>
+    </section>
+
+    <section class="art-sec">
+      <div class="art-sec-head">
+        <h2>Scrap rate, daily</h2>
+        <div class="art-range" role="group" aria-label="Chart range">
+          <button type="button" class="is-small" data-scrange="1M">1 month</button>
+          <button type="button" class="is-small" data-scrange="3M">3 months</button>
+          <button type="button" class="is-small" data-scrange="ALL">All</button>
+          <button type="button" class="is-small" id="sc-mcx-toggle" aria-pressed="true">MCX overlay</button>
+        </div>
+      </div>
+      <div class="art-chart" id="sc-chart"><p class="art-empty" id="sc-chart-empty">The chart appears once two scrap rates are logged.</p></div>
+      <div class="art-legend" id="sc-legend" hidden>
+        <span class="art-key"><i style="background:var(--accent)"></i> Delhi wire scrap</span>
+        <span class="art-key" id="sc-key-mcx"><i style="background:var(--mcx)"></i> MCX aluminium close</span>
+      </div>
+    </section>
+
+    <section class="art-sec">
+      <div class="art-sec-head"><h2>Log a rate</h2></div>
+      <p class="art-hint">The rate you read in the Scrap Market app (&ldquo;Delhi Metal, Aluminium Wire Scrap +GST&rdquo;). Saved in this browser, on this device.</p>
+      <form class="art-form" id="sc-form" novalidate>
+        <div class="art-field"><label for="sc-date">Date</label><input type="date" id="sc-date" required></div>
+        <div class="art-field"><label for="sc-rate">Wire scrap rate (&#8377;/kg)</label><input type="number" id="sc-rate" min="1" max="600" step="0.01" inputmode="decimal" required></div>
+        <div class="art-field is-wide"><label for="sc-note">Note (optional)</label><input type="text" id="sc-note" maxlength="80" autocomplete="off" placeholder="Grade, dealer, quantity"></div>
+        <button type="submit" class="is-primary" id="sc-save">Log rate</button>
+      </form>
+      <p class="art-msg" id="sc-msg" aria-live="polite"></p>
+    </section>
+
+    <section class="art-sec">
+      <div class="art-sec-head"><h2>Daily log</h2><p class="art-hint" id="sc-span"></p></div>
+      <div class="art-stats" id="sc-stats" hidden>
+        <div class="art-stat"><span class="art-label">Lowest</span><span class="art-stat-val" id="sc-lo"></span><span class="art-meta" id="sc-lo-meta"></span></div>
+        <div class="art-stat"><span class="art-label">Highest</span><span class="art-stat-val" id="sc-hi"></span><span class="art-meta" id="sc-hi-meta"></span></div>
+        <div class="art-stat"><span class="art-label">Average spread vs MCX</span><span class="art-stat-val" id="sc-avg"></span><span class="art-meta" id="sc-avg-meta"></span></div>
+      </div>
+      <div class="art-scroll" id="sc-wrap" hidden>
+        <table>
+          <thead><tr><th>Date</th><th>Scrap &#8377;/kg</th><th>Change</th><th>MCX close</th><th>Scrap &minus; MCX</th><th class="is-text c-note-col">Note</th><th></th></tr></thead>
+          <tbody id="sc-rows"></tbody>
+        </table>
+      </div>
+      <p class="art-empty" id="sc-empty">No rates logged yet.</p>
+      <div class="art-range" id="sc-io" hidden>
+        <button type="button" class="is-small" id="sc-export">Export log</button>
+        <button type="button" class="is-small" id="sc-import">Import log</button>
+        <input type="file" id="sc-import-file" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <p class="art-foot">Scrap rates are what you read in the Scrap Market app and type here &mdash; a reference, not a live quote. The MCX aluminium close is the same figure the wire view uses, pulled automatically; on days you haven&rsquo;t logged a scrap rate, it is estimated from MCX using the learned factor.</p>
+  </div>
 </main>
 
 <script>
@@ -1043,6 +1145,272 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
   var c = window.claude;
   if (c && c.use) Promise.all([c.use('db'), c.use('user')]).then(function (r) { start(r[0], r[1]); }, function () { start(null, null); });
   else start(null, null);
+})();
+</script>
+
+<script>
+/* Aluminium wire scrap (Delhi) view: self-contained, so it never touches the wire logic above.
+   It reads the same MCX data.json, keeps the scrap rates in this browser, and shows the rate
+   estimated from MCX (MCX x a learned factor) on days without a logged rate. */
+(function () {
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var S = { scrap: [], user: [], mcx: [], range: '3M', showMcx: true, loaded: false, armed: null };
+
+  // Real rates read in the Scrap Market app ("Delhi Metal, Aluminium Wire Scrap +GST"), Nov 2026.
+  // Your own entries override these by date; delete one to drop it.
+  var SEED = [
+    { date: '2026-11-02', rate: 318 }, { date: '2026-11-03', rate: 318 }, { date: '2026-11-04', rate: 318 },
+    { date: '2026-11-05', rate: 318 }, { date: '2026-11-06', rate: 318 }, { date: '2026-11-07', rate: 318 },
+    { date: '2026-11-10', rate: 318 }, { date: '2026-11-12', rate: 318 }, { date: '2026-11-13', rate: 318 },
+    { date: '2026-11-14', rate: 318 }, { date: '2026-11-16', rate: 318 }, { date: '2026-11-17', rate: 318 },
+    { date: '2026-11-18', rate: 316 }, { date: '2026-11-19', rate: 316 }, { date: '2026-11-20', rate: 310 },
+    { date: '2026-11-21', rate: 310 }, { date: '2026-11-23', rate: 310 }, { date: '2026-11-24', rate: 310 },
+    { date: '2026-11-25', rate: 306 }, { date: '2026-11-26', rate: 305 }, { date: '2026-11-27', rate: 305 },
+    { date: '2026-11-28', rate: 305 }, { date: '2026-11-30', rate: 303 }, { date: '2026-12-01', rate: 301 }
+  ];
+  // Scrap +GST has sat at ~99.6% of the MCX close; this stands in until there are enough logged pairs.
+  var DEFAULT_FACTOR = 0.996;
+
+  function $(id) { return document.getElementById(id); }
+  function parseD(s) { var p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function isDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function okNum(n) { return typeof n === 'number' && isFinite(n) && n > 0; }
+  function fmtD(s, short) { var d = parseD(s); return d.getDate() + ' ' + MON[d.getMonth()] + (short ? '' : ' ' + d.getFullYear()); }
+  function num(n) { return Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function whole(n) { return Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 }); }
+  function signed(n) { if (Math.abs(n) < 0.005) return num(0); return (n > 0 ? '+' : '−') + num(Math.abs(n)); }
+  function byDate(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }
+  function clean(r) { return { date: r.date, rate: r.rate, note: typeof r.note === 'string' ? r.note : '' }; }
+  function el(tag, props) {
+    var e = document.createElement(tag), k, i;
+    if (props) for (k in props) { if (k === 'class') e.className = props[k]; else if (k === 'text') e.textContent = props[k]; else e.setAttribute(k, props[k]); }
+    for (i = 2; i < arguments.length; i++) if (arguments[i] != null) e.append(arguments[i]);
+    return e;
+  }
+  function sv(tag, attrs) { var e = document.createElementNS('http://www.w3.org/2000/svg', tag), k; for (k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+  function rebuild() {
+    var del = lsGet('scrap-del', []), map = {};
+    SEED.forEach(function (r) { if (del.indexOf(r.date) < 0 && isDate(r.date) && okNum(r.rate)) map[r.date] = clean(r); });
+    S.user.forEach(function (r) { map[r.date] = clean(r); });
+    S.scrap = Object.keys(map).map(function (k) { return map[k]; }).sort(byDate);
+  }
+  function loadScrap() { var raw = lsGet('scrap-rates', []); S.user = (Array.isArray(raw) ? raw : []).filter(function (r) { return isDate(r.date) && okNum(r.rate); }).map(clean); rebuild(); }
+  function saveUser() { return lsSet('scrap-rates', S.user); }
+  function removeRate(date) {
+    S.user = S.user.filter(function (r) { return r.date !== date; }); saveUser();
+    if (SEED.some(function (r) { return r.date === date; })) { var del = lsGet('scrap-del', []); if (del.indexOf(date) < 0) { del.push(date); lsSet('scrap-del', del); } }
+    rebuild();
+  }
+  function mcxOn(date) { var r = null, i; for (i = 0; i < S.mcx.length; i++) { if (S.mcx[i].date <= date) r = S.mcx[i]; else break; } return r; }
+  function learnedFactor() {
+    var ratios = [];
+    S.scrap.forEach(function (p) { var r = mcxOn(p.date); if (r && r.mcx) ratios.push(p.rate / r.mcx); });
+    ratios = ratios.slice(-10);
+    if (!ratios.length) return { f: DEFAULT_FACTOR, n: 0 };
+    return { f: ratios.reduce(function (a, b) { return a + b; }, 0) / ratios.length, n: ratios.length };
+  }
+  function estimate(mcx) { return Math.round(mcx * learnedFactor().f * 100) / 100; }
+  function findRate(date) { for (var i = 0; i < S.scrap.length; i++) if (S.scrap[i].date === date) return S.scrap[i]; return null; }
+
+  function rangeCut() {
+    if (S.range === 'ALL' || !S.scrap.length) return null;
+    var last = parseD(S.scrap[S.scrap.length - 1].date); last.setMonth(last.getMonth() - (S.range === '1M' ? 1 : 3)); return iso(last);
+  }
+  function viewScrap() { var cut = rangeCut(); return cut ? S.scrap.filter(function (r) { return r.date >= cut; }) : S.scrap.slice(); }
+
+  function renderToday() {
+    var n = S.scrap.length, lastLogged = n ? S.scrap[n - 1] : null, prev = n > 1 ? S.scrap[n - 2] : null;
+    var m = S.mcx.length ? S.mcx[S.mcx.length - 1] : null, lf = learnedFactor();
+    var loggedToday = m ? findRate(m.date) : null;
+    var estd = !!(m && !loggedToday), shown = estd ? estimate(m.mcx) : (loggedToday ? loggedToday.rate : lastLogged ? lastLogged.rate : null);
+    $('sc-label').textContent = estd ? 'Delhi wire scrap · estimated' : 'Delhi wire scrap';
+    if (shown != null) {
+      $('sc-val').textContent = num(shown);
+      if (estd) $('sc-meta').textContent = 'Estimated from MCX ' + num(m.mcx) + ' × ' + lf.f.toFixed(3) + (lf.n ? ' (learned from your last ' + lf.n + ' logged day' + (lf.n > 1 ? 's' : '') + ')' : ' (starting factor)') + '. Log today’s app rate to set it exactly.';
+      else { var r = loggedToday || lastLogged, meta = 'Logged ' + fmtD(r.date); if (prev && r === lastLogged) meta += ' · ' + signed(r.rate - prev.rate) + ' since ' + fmtD(prev.date, true); $('sc-meta').textContent = meta; }
+    } else { $('sc-val').textContent = '—'; $('sc-meta').textContent = S.loaded ? 'No rate yet — add one below.' : 'Loading…'; }
+    if (m) { $('sc-mcx').textContent = num(m.mcx); $('sc-mcx-meta').textContent = (m.closeType === 'live' ? 'Today so far' : 'Close') + ' · ' + fmtD(m.date); }
+    else { $('sc-mcx').textContent = '—'; $('sc-mcx-meta').textContent = S.loaded ? 'MCX rate unavailable.' : 'Loading…'; }
+    if (shown != null && m) {
+      var ref = estd ? m : (mcxOn((loggedToday || lastLogged).date) || m), diff = shown - ref.mcx;
+      $('sc-spread').textContent = signed(diff);
+      $('sc-spread-meta').textContent = 'Scrap is ' + (Math.abs(diff) < 0.005 ? 'level with' : num(Math.abs(diff)) + ' ' + (diff > 0 ? 'above' : 'below')) + ' MCX · factor ' + lf.f.toFixed(3) + ' (' + Math.round(lf.f * 100) + '% of MCX)';
+    } else { $('sc-spread').textContent = '—'; $('sc-spread-meta').textContent = 'Needs the MCX close.'; }
+  }
+
+  function renderSignal() {
+    var pill = $('sc-pill'), why = $('sc-why'), win = S.scrap.slice(-30), i, sum = 0;
+    pill.className = 'art-pill';
+    if (win.length < 5) { pill.textContent = win.length ? 'Not enough data' : '—'; why.textContent = win.length ? 'A signal appears once 5 rates are logged.' : 'Log a few daily rates to get a signal.'; return; }
+    var vals = win.map(function (r) { return r.rate; }), last = vals[vals.length - 1];
+    for (i = 0; i < vals.length; i++) sum += vals[i];
+    var avg = sum / vals.length, lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    var pos = hi > lo ? (last - lo) / (hi - lo) : 0.5, dev = (last - avg) / avg * 100;
+    if (dev <= -1 && pos <= 1 / 3) { pill.textContent = 'Buy — rate is low'; pill.classList.add('is-buy'); }
+    else if (dev >= 1 && pos >= 2 / 3) { pill.textContent = 'Don’t buy extra — rate is high'; pill.classList.add('is-wait'); }
+    else { pill.textContent = 'No clear signal — near average'; pill.classList.add('is-hold'); }
+    why.textContent = 'The latest ' + num(last) + ' is ' + (Math.abs(dev) < 0.05 ? 'level with' : Math.abs(dev).toFixed(1) + '% ' + (dev < 0 ? 'below' : 'above')) +
+      ' the ' + num(avg) + ' average of the last ' + vals.length + ' logged rates, and ' + Math.round(pos * 100) + '% of the way up their range of ' + num(lo) + ' to ' + num(hi) + '.';
+  }
+
+  function renderChart() {
+    var box = $('sc-chart'), old = box.querySelector('svg'), tipOld = box.querySelector('.art-tip');
+    if (old) old.remove(); if (tipOld) tipOld.remove();
+    var pts = viewScrap();
+    document.querySelectorAll('[data-scrange]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-scrange') === S.range); });
+    $('sc-mcx-toggle').classList.toggle('is-on', S.showMcx); $('sc-mcx-toggle').setAttribute('aria-pressed', S.showMcx ? 'true' : 'false');
+    if (pts.length < 2 || !box.clientWidth) { $('sc-chart-empty').hidden = pts.length >= 2; $('sc-legend').hidden = true; return; }
+    $('sc-chart-empty').hidden = true; $('sc-legend').hidden = false; $('sc-key-mcx').style.display = S.showMcx ? '' : 'none';
+    var W = Math.max(280, box.clientWidth - 16), H = W < 460 ? 220 : 250, m = { l: 46, r: 16, t: 14, b: 26 };
+    var iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var xs = pts.map(function (p) { return parseD(p.date).getTime(); }), t0 = xs[0], t1 = xs[xs.length - 1];
+    var series = pts.map(function (p) { return p.rate; }), mcxBy = {}, mline = [];
+    pts.forEach(function (p) { var r = mcxOn(p.date); if (r) { mcxBy[p.date] = r.mcx; mline.push(r.mcx); } });
+    var showM = S.showMcx && mline.length >= 2, allV = series.concat(showM ? mline : []);
+    var lo = Math.min.apply(null, allV), hi = Math.max.apply(null, allV), steps = [1, 2, 5, 10, 20, 50, 100], step = steps[steps.length - 1], i;
+    for (i = 0; i < steps.length; i++) if ((hi - lo) / steps[i] <= 5) { step = steps[i]; break; }
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
+    function X(t) { return m.l + (t1 === t0 ? iw / 2 : (t - t0) / (t1 - t0) * iw); }
+    function Y(v) { return m.t + (hi - v) / (hi - lo) * ih; }
+    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Delhi aluminium wire scrap rate over time' });
+    for (var v = lo; v <= hi + 1e-9; v += step) {
+      svg.append(sv('line', { x1: m.l, x2: m.l + iw, y1: Y(v), y2: Y(v), stroke: 'var(--line)', 'stroke-width': 1 }));
+      var tx = sv('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }); tx.textContent = String(Math.round(v)); svg.append(tx);
+    }
+    var nt = Math.max(2, Math.min(6, Math.floor(iw / 90))), seen = {};
+    for (i = 0; i < nt; i++) {
+      var idx = Math.round(i * (pts.length - 1) / (nt - 1)); if (seen[idx]) continue; seen[idx] = 1;
+      var xt = sv('text', { x: X(xs[idx]), y: H - 7, 'text-anchor': i === 0 ? 'start' : i === nt - 1 ? 'end' : 'middle' }); xt.textContent = fmtD(pts[idx].date, true); svg.append(xt);
+    }
+    function pathFor(valueAt) { var d = '', started = false; pts.forEach(function (p, k) { var val = valueAt(p); if (val == null) return; d += (started ? 'L' : 'M') + X(xs[k]).toFixed(1) + ' ' + Y(val).toFixed(1) + ' '; started = true; }); return d.trim(); }
+    if (showM) svg.append(sv('path', { d: pathFor(function (p) { return mcxBy[p.date] == null ? null : mcxBy[p.date]; }), fill: 'none', stroke: 'var(--mcx)', 'stroke-width': 1.6, 'stroke-dasharray': '5 4', 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-opacity': 0.9 }));
+    svg.append(sv('path', { d: pathFor(function (p) { return p.rate; }), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    var li = pts.length - 1;
+    svg.append(sv('circle', { cx: X(xs[li]), cy: Y(series[li]), r: 4.5, fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 2 }));
+    var guide = sv('line', { y1: m.t, y2: m.t + ih, stroke: 'var(--muted)', 'stroke-width': 1, 'stroke-dasharray': '3 3', visibility: 'hidden' });
+    var dot = sv('circle', { r: 4.5, fill: 'var(--surface)', stroke: 'var(--accent)', 'stroke-width': 2, visibility: 'hidden' });
+    svg.append(guide, dot);
+    var tip = el('div', { class: 'art-tip' }); tip.hidden = true;
+    function mv(ev) {
+      var rc = svg.getBoundingClientRect(), px = (ev.clientX - rc.left) * (W / rc.width), best = 0, bd = Infinity, j;
+      for (j = 0; j < xs.length; j++) { var dd = Math.abs(X(xs[j]) - px); if (dd < bd) { bd = dd; best = j; } }
+      var p = pts[best], cx = X(xs[best]);
+      guide.setAttribute('x1', cx); guide.setAttribute('x2', cx); guide.setAttribute('visibility', 'visible');
+      dot.setAttribute('cx', cx); dot.setAttribute('cy', Y(p.rate)); dot.setAttribute('visibility', 'visible');
+      var kids = [el('b', { text: fmtD(p.date) }), el('br'), 'Scrap ' + num(p.rate)];
+      if (mcxBy[p.date] != null) kids.push(el('br'), 'MCX ' + num(mcxBy[p.date]), el('br'), 'Spread ' + signed(p.rate - mcxBy[p.date]));
+      tip.replaceChildren.apply(tip, kids); tip.hidden = false;
+      var left = cx * (rc.width / W) + 22; if (left + tip.offsetWidth > box.clientWidth - 4) left = cx * (rc.width / W) - tip.offsetWidth - 6;
+      tip.style.left = Math.max(4, left) + 'px';
+    }
+    function lv() { tip.hidden = true; guide.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); }
+    svg.addEventListener('pointermove', mv); svg.addEventListener('pointerdown', mv); svg.addEventListener('pointerleave', lv); svg.addEventListener('pointercancel', lv);
+    svg.addEventListener('pointerup', function (ev) { if (ev.pointerType !== 'mouse') setTimeout(lv, 1800); });
+    box.append(svg, tip);
+  }
+
+  function renderTable() {
+    var body = $('sc-rows'), pts = viewScrap(), n = pts.length;
+    body.replaceChildren();
+    $('sc-wrap').hidden = !n; $('sc-stats').hidden = !n; $('sc-io').hidden = !S.scrap.length; $('sc-empty').hidden = !!n || !S.loaded;
+    if (!n) { $('sc-span').textContent = ''; return; }
+    var lo = pts[0], hi = pts[0], spreads = [];
+    pts.forEach(function (p) { if (p.rate < lo.rate) lo = p; if (p.rate > hi.rate) hi = p; var r = mcxOn(p.date); if (r) spreads.push(p.rate - r.mcx); });
+    $('sc-span').textContent = fmtD(pts[0].date) + ' to ' + fmtD(pts[n - 1].date) + ' · ' + n + ' day' + (n > 1 ? 's' : '');
+    $('sc-lo').textContent = '₹' + whole(lo.rate); $('sc-lo-meta').textContent = fmtD(lo.date);
+    $('sc-hi').textContent = '₹' + whole(hi.rate); $('sc-hi-meta').textContent = fmtD(hi.date);
+    if (spreads.length) { var av = spreads.reduce(function (a, b) { return a + b; }, 0) / spreads.length; $('sc-avg').textContent = signed(av); $('sc-avg-meta').textContent = 'over ' + spreads.length + ' matched day' + (spreads.length > 1 ? 's' : ''); }
+    else { $('sc-avg').textContent = '—'; $('sc-avg-meta').textContent = 'no MCX match yet'; }
+    var armed = S.armed;
+    for (var k = n - 1; k >= 0; k--) {
+      var p = pts[k], prev = k > 0 ? pts[k - 1] : null, ch = prev ? p.rate - prev.rate : null, r = mcxOn(p.date), diff = r ? p.rate - r.mcx : null;
+      var d = el('td', { class: 'is-text', text: fmtD(p.date) });
+      if (n > 1 && p === lo) d.append(el('span', { class: 'art-tag is-mark', text: ' Low' }));
+      if (n > 1 && p === hi) d.append(el('span', { class: 'art-tag is-mark', text: ' High' }));
+      var last = el('td');
+      (function (p) {
+        var b = el('button', { type: 'button', class: 'is-small', text: armed === p.date ? 'Confirm' : 'Delete' });
+        b.addEventListener('click', function () {
+          if (armed !== p.date) { S.armed = p.date; renderTable(); return; }
+          S.armed = null; removeRate(p.date); renderAll(); msg('Rate removed for ' + fmtD(p.date) + '.');
+        });
+        last.append(b);
+      })(p);
+      body.append(el('tr', null, d,
+        el('td', { text: num(p.rate) }),
+        el('td', { class: ch == null || Math.abs(ch) < 0.005 ? '' : ch > 0 ? 'is-over' : 'is-under', text: ch == null ? '—' : signed(ch) }),
+        el('td', { text: r ? num(r.mcx) : '—' }),
+        el('td', { class: diff == null || Math.abs(diff) < 0.005 ? '' : diff > 0 ? 'is-over' : 'is-under', text: diff == null ? '—' : signed(diff) }),
+        el('td', { class: 'is-text c-note-col', text: p.note || '' }), last));
+    }
+  }
+
+  function renderAll() { renderToday(); renderSignal(); renderChart(); renderTable(); }
+  function msg(text, bad) { var e = $('sc-msg'); e.textContent = text; e.classList.toggle('is-bad', !!bad); }
+
+  // Range + overlay
+  document.querySelectorAll('[data-scrange]').forEach(function (b) { b.addEventListener('click', function () { S.range = b.getAttribute('data-scrange'); renderChart(); renderTable(); }); });
+  try { if (localStorage.getItem('scrap-showMcx') === '0') S.showMcx = false; } catch (e) {}
+  $('sc-mcx-toggle').addEventListener('click', function () { S.showMcx = !S.showMcx; try { localStorage.setItem('scrap-showMcx', S.showMcx ? '1' : '0'); } catch (e) {} renderChart(); });
+
+  // Log form
+  $('sc-date').value = iso(new Date());
+  $('sc-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var date = $('sc-date').value, rate = parseFloat($('sc-rate').value), note = $('sc-note').value.trim();
+    if (!isDate(date)) { msg('Choose a date.', true); return; }
+    if (!(rate > 0 && rate <= 600)) { msg('Enter the rate in ₹/kg (1–600).', true); return; }
+    S.user = S.user.filter(function (r) { return r.date !== date; }); S.user.push({ date: date, rate: rate, note: note }); S.user.sort(byDate);
+    if (!saveUser()) { msg('Could not save on this device.', true); return; }
+    var del = lsGet('scrap-del', []); if (del.indexOf(date) >= 0) lsSet('scrap-del', del.filter(function (x) { return x !== date; }));
+    rebuild(); $('sc-rate').value = ''; $('sc-note').value = '';
+    renderAll(); msg('Logged ' + num(rate) + ' for ' + fmtD(date) + '.');
+  });
+  // Export / import
+  $('sc-export').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify({ type: 'xingz-wire-scrap-delhi', exportedAt: new Date().toISOString(), rates: S.scrap }, null, 1)], { type: 'application/json' });
+    var a = el('a', { href: URL.createObjectURL(blob), download: 'wire-scrap-delhi.json' }); document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  });
+  $('sc-import').addEventListener('click', function () { $('sc-import-file').click(); });
+  $('sc-import-file').addEventListener('change', function (ev) {
+    var f = ev.target.files && ev.target.files[0]; if (!f) return; var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var d = JSON.parse(rd.result), inc = Array.isArray(d) ? d : (d.rates || []), map = {};
+        S.user.forEach(function (r) { map[r.date] = r; });
+        inc.forEach(function (r) { if (isDate(r.date) && okNum(r.rate)) map[r.date] = clean(r); });
+        S.user = Object.keys(map).map(function (k) { return map[k]; }).sort(byDate);
+        saveUser(); rebuild(); renderAll(); msg('Imported ' + inc.length + ' rate' + (inc.length === 1 ? '' : 's') + '.');
+      } catch (e) { msg('That file could not be read.', true); } ev.target.value = '';
+    };
+    rd.readAsText(f);
+  });
+
+  if (window.ResizeObserver) { var lastW = 0; new ResizeObserver(function () { var w = $('sc-chart').clientWidth; if (w && w !== lastW) { lastW = w; renderChart(); } }).observe($('sc-chart')); }
+
+  // Mode toggle: swap the wire view and the scrap view. The scrap chart is drawn when its view first shows.
+  var wireView = $('view-wire'), scrapView = $('view-scrap');
+  function setMode(mode, remember) {
+    var scrap = mode === 'scrap';
+    wireView.hidden = scrap; scrapView.hidden = !scrap;
+    document.querySelectorAll('#mode-bar [data-mode]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-mode') === mode); });
+    if (remember) try { localStorage.setItem('tracker-mode', mode); } catch (e) {}
+    if (scrap) renderAll();
+  }
+  document.querySelectorAll('#mode-bar [data-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode'), true); }); });
+
+  loadScrap();
+  // The same data.json the wire view and its daily workflow use.
+  fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    S.mcx = (d.rates || []).filter(function (r) { return isDate(r.date) && okNum(r.mcx); }).sort(byDate);
+  }, function () {}).then(function () { S.loaded = true; if (!scrapView.hidden) renderAll(); });
+
+  var saved = null; try { saved = localStorage.getItem('tracker-mode'); } catch (e) {}
+  if (saved === 'scrap') setMode('scrap', false);
 })();
 </script>
 </body>
