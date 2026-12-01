@@ -471,7 +471,7 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
 
 <main class="art-page">
   <header class="art-head">
-    <div class="art-head-row"><a class="art-logo" href="https://arshgujral.github.io/xing-z-website/" aria-label="Xing-Z website" title="Xing-Z website"></a><button type="button" class="art-theme" id="theme-btn" aria-label="Switch to day mode"></button></div>
+    <div class="art-head-row"><a class="art-logo" href="https://arshgujral.github.io/xing-z-website/" aria-label="Xing-Z website" title="Xing-Z website"></a><span style="display:flex;align-items:center;gap:8px"><button type="button" class="art-theme" id="mode-btn" aria-label="Switch view"></button><button type="button" class="art-theme" id="theme-btn" aria-label="Switch to day mode"></button></span></div>
     <h1>Aluminium Rate Tracker</h1>
     <p class="art-status" id="status">Loading saved rates…</p>
     <p class="art-market" id="market"><span class="art-market-state" id="mkt-state"></span></p>
@@ -480,25 +480,18 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
   <p class="art-note" id="stale" hidden></p>
 
   <style>
-  /* Scrap mode (Delhi aluminium wire scrap) reuses the tracker's own components, plus a few extras. */
+  /* Scrap view (Delhi aluminium wire scrap) reuses the tracker's own components, plus a few extras.
+     Switching between the wire tracker and the scrap view is the small icon button in the header. */
   :root { --mcx: #8a6d3b; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mcx: #d2b06a; } }
   :root[data-theme="dark"] { --mcx: #d2b06a; }
-  #mode-bar { margin: -6px 0 2px; }
-  #mode-bar .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; max-width: 100%; }
-  #mode-bar .seg button { border: 0; background: transparent; border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 0.92rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
-  #mode-bar .seg button.is-on { background: var(--accent); color: #fff; }
   #view-scrap .art-term.is-scrap .art-big { color: var(--accent); }
   #view-scrap .art-term.is-mcx .art-big { color: var(--mcx); }
   #view-scrap .art-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 4px 6px 0; }
   #view-scrap .art-key { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); }
   #view-scrap .art-key i { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
-  @media (max-width: 660px) { #view-scrap .c-note-col { display: none; } #mode-bar .seg { width: 100%; } #mode-bar .seg button { flex: 1; padding: 11px 6px; } }
+  @media (max-width: 660px) { #view-scrap .c-note-col { display: none; } }
   </style>
-  <div id="mode-bar"><div class="seg" role="group" aria-label="What to track">
-    <button type="button" data-mode="wire" class="is-on">Winding wire</button>
-    <button type="button" data-mode="scrap">Aluminium scrap &middot; Delhi</button>
-  </div></div>
 
   <div id="view-wire">
   <div class="art-gauge-mark" id="gauge-mark" aria-hidden="true"></div>
@@ -1392,16 +1385,23 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
 
   if (window.ResizeObserver) { var lastW = 0; new ResizeObserver(function () { var w = $('sc-chart').clientWidth; if (w && w !== lastW) { lastW = w; renderChart(); } }).observe($('sc-chart')); }
 
-  // Mode toggle: swap the wire view and the scrap view. The scrap chart is drawn when its view first shows.
-  var wireView = $('view-wire'), scrapView = $('view-scrap');
+  // View switch: a small icon button in the header flips between the winding-wire tracker and the scrap view.
+  // Like the day/night button, it shows where it takes you: a recycle mark on the wire page, a spool on the scrap page.
+  var wireView = $('view-wire'), scrapView = $('view-scrap'), modeBtn = $('mode-btn');
+  var ICON_SCRAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg>';
+  var ICON_WIRE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4"/></svg>';
   function setMode(mode, remember) {
     var scrap = mode === 'scrap';
     wireView.hidden = scrap; scrapView.hidden = !scrap;
-    document.querySelectorAll('#mode-bar [data-mode]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-mode') === mode); });
+    if (modeBtn) {
+      modeBtn.innerHTML = scrap ? ICON_WIRE : ICON_SCRAP;
+      modeBtn.setAttribute('aria-label', scrap ? 'Switch to winding wire' : 'Switch to aluminium scrap');
+      modeBtn.title = scrap ? 'Winding wire' : 'Aluminium scrap · Delhi';
+    }
     if (remember) try { localStorage.setItem('tracker-mode', mode); } catch (e) {}
     if (scrap) renderAll();
   }
-  document.querySelectorAll('#mode-bar [data-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode'), true); }); });
+  if (modeBtn) modeBtn.addEventListener('click', function () { setMode(scrapView.hidden ? 'scrap' : 'wire', true); });
 
   loadScrap();
   // The same data.json the wire view and its daily workflow use.
@@ -1410,7 +1410,7 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
   }, function () {}).then(function () { S.loaded = true; if (!scrapView.hidden) renderAll(); });
 
   var saved = null; try { saved = localStorage.getItem('tracker-mode'); } catch (e) {}
-  if (saved === 'scrap') setMode('scrap', false);
+  setMode(saved === 'scrap' ? 'scrap' : 'wire', false);
 })();
 </script>
 </body>
