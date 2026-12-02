@@ -485,6 +485,9 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
   :root { --mcx: #8a6d3b; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mcx: #d2b06a; } }
   :root[data-theme="dark"] { --mcx: #d2b06a; }
+  /* The views wrap the sections, so they must carry the page's own column spacing (.art-page gap). */
+  #view-wire, #view-scrap { display: flex; flex-direction: column; gap: 28px; }
+  @media (max-width: 660px) { #view-wire, #view-scrap { gap: 22px; } }
   #view-scrap .art-term.is-scrap .art-big { color: var(--accent); }
   #view-scrap .art-term.is-mcx .art-big { color: var(--mcx); }
   #view-scrap .art-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 4px 6px 0; }
