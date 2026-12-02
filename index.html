@@ -102,12 +102,12 @@ body {
 .xz-lock-box label { font-size: 0.95rem; color: var(--xmuted); }
 .xz-lock-box input {
   width: 100%; box-sizing: border-box; text-align: center; font: 600 1.6rem/1 var(--font-display); letter-spacing: 0.45em; padding: 12px 0 12px 0.45em;
-  color: var(--xink); background: linear-gradient(180deg, color-mix(in srgb, var(--xink) 7%, transparent), color-mix(in srgb, var(--xink) 2%, transparent)); border: 1px solid var(--xline); border-radius: 999px; outline: none;
+  color: var(--xink); background: linear-gradient(180deg, color-mix(in srgb, var(--xink) 7%, transparent), color-mix(in srgb, var(--xink) 2%, transparent)); border: 1px solid var(--xline); border-radius: 12px; outline: none;
   box-shadow: inset 0 1px 0 color-mix(in srgb, white 30%, transparent), inset 0 2px 6px -3px rgba(0, 0, 0, .25);
 }
 #xz-lock input:focus, #xz-lock input:focus-visible { outline: none; }
 .xz-lock-box input:focus { border-color: var(--xlit); box-shadow: 0 0 0 3px color-mix(in srgb, var(--xlit) 25%, transparent); }
-.xz-lock-box button { width: 100%; min-height: 46px; border-radius: 999px; color: var(--xbg); font: 600 0.95rem var(--font-body); cursor: pointer; background: var(--xink); box-shadow: none; }
+.xz-lock-box button { width: 100%; min-height: 46px; border-radius: 12px; color: var(--xbg); font: 600 0.95rem var(--font-body); cursor: pointer; background: var(--xink); box-shadow: none; }
 .xz-lock-box button::before { display: none; }
 .xz-lock-box button:hover { background: color-mix(in srgb, var(--xink) 88%, transparent); }
 .xz-lock-msg { min-height: 1.3em; margin: 0; font-size: 0.88rem; color: var(--xwarn); }
@@ -211,7 +211,7 @@ button:disabled, input:disabled { opacity: 0.55; cursor: not-allowed; }
    they sit on solid ground, so it showed nothing and slowed phones. Selected chips and the primary action are
    solid foreground pills, as on the website. */
 button {
-  position: relative; border-radius: 999px; border: none; color: var(--ink); background: var(--glass-fill);
+  position: relative; border-radius: 12px; border: none; color: var(--ink); background: var(--glass-fill);
   box-shadow: inset 0 1px 1px rgba(var(--glass-edge), calc(0.1 * var(--glass-edge-strength))), 0 0 0 1px rgba(var(--fg-rgb), 0.06);
   transition: transform .15s ease, background-color .2s ease, color .2s ease;
 }
