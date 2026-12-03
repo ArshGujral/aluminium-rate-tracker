@@ -141,7 +141,7 @@ body {
   .xz-spark { animation: xz-breathe 2.4s ease-in-out infinite alternate; }
 }
 .art-logo {
-  display: block; width: 118px; aspect-ratio: 873 / 357; background: var(--logo); flex: none; cursor: pointer; transition: opacity .15s;
+  display: block; width: 98px; aspect-ratio: 873 / 357; background: var(--logo); flex: none; cursor: pointer; transition: opacity .15s;
   -webkit-mask: url(xingz-logo-white.png) left center / contain no-repeat; mask: url(xingz-logo-white.png) left center / contain no-repeat;
 }
 /* The logo links back to the Xing-Z website. */
@@ -150,6 +150,13 @@ a.art-logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px
 .art-theme { width: 42px; height: 42px; min-height: 0; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; flex: none; }
 .art-theme svg { width: 20px; height: 20px; display: block; }
 .art-head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+/* The logo row sits in the website's glass header bar (PageHeader.jsx): the bar reaches 12px past the content on each
+   side, as the stuck gauge bar does, so the logo still lines up with the title below. */
+.art-head-row { position: relative; isolation: isolate; padding-block: 8px; margin-bottom: 6px; }
+.art-head-row::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 -12px; border-radius: 16px; background-color: var(--bar-solid);
+  box-shadow: inset 0 1px 1px rgba(var(--glass-edge), calc(0.1 * var(--glass-edge-strength))), 0 0 0 1px rgba(var(--fg-rgb), 0.08), 0 10px 30px var(--bar-shadow);
+}
 .art-head h1 {
   font-family: var(--font-display); font-weight: 600; font-size: 1.7rem; line-height: 1.2;
   margin: 0; text-wrap: balance;
@@ -193,12 +200,12 @@ a.art-logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px
 .art-pct input { width: 74px; }
 input, button, select { font: inherit; color: inherit; }
 input[type="number"], input[type="text"], input[type="date"], select {
-  background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 7px 9px;
   min-width: 0; max-width: 100%;
 }
 input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 7px 13px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 7px 13px;
   cursor: pointer; font-weight: 500;
 }
 button:hover { border-color: var(--accent); }
@@ -279,6 +286,7 @@ table.is-log td.c-date .art-tag.is-mark { display: inline-block; white-space: no
 #cfg-msg:empty { min-height: 0; margin-top: -28px; }
 .art-check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .art-check input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+@media (pointer: coarse) { .art-check { min-height: 44px; } } /* a thumb-sized row on phones, not just the 18px box */
 .art-sec { display: flex; flex-direction: column; gap: 12px; }
 .art-sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
 .art-sec h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; margin: 0; }
@@ -319,6 +327,16 @@ table.is-log td.c-date .art-tag.is-mark { display: inline-block; white-space: no
 .art-msg { font-size: 0.87rem; color: var(--muted); margin: 0; min-height: 1.3em; }
 .art-msg.is-bad { color: var(--warn); }
 .art-scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+/* A table wider than the screen shades the edge that has more columns, so it reads as scrollable;
+   the shades are covered by the surface again once scrolled to that end. */
+.art-scroll {
+  background:
+    linear-gradient(to right, var(--surface) 40%, rgba(255, 255, 255, 0)) left / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 40%, rgba(255, 255, 255, 0)) right / 28px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(var(--fg-rgb), 0.22), rgba(var(--fg-rgb), 0)) left / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(var(--fg-rgb), 0.22), rgba(var(--fg-rgb), 0)) right / 14px 100% no-repeat scroll,
+    var(--surface);
+}
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { padding: 9px 14px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
 th:first-child, td:first-child, th.is-text, td.is-text { text-align: left; }
@@ -404,7 +422,7 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
 </head>
 <body>
 <!--body-->
-<script>try { var xzT = localStorage.getItem('theme'); if (xzT === 'light' || xzT === 'dark') document.documentElement.setAttribute('data-theme', xzT); } catch (e) {}</script>
+<script>try { var xzT = localStorage.getItem('xingz-theme') || localStorage.getItem('theme'); if (xzT === 'light' || xzT === 'dark') document.documentElement.setAttribute('data-theme', xzT); } catch (e) {}</script>
 <div id="xz-loader" role="status" aria-label="Loading Xing-Z">
   <div class="xz-stack">
     <div class="xz-mark"><div class="xz-current"></div><div class="xz-spark"></div></div>
@@ -431,9 +449,12 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
   try { ['art-pin', 'art-gh-key', 'art-quotes', 'art-quotes-del'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} // left by older versions
   var current = ''; // the PIN typed at unlock, kept in memory only so saves can send it to the worker
   window.xzPin = function () { return current; };
+  // While the PIN screen is up the page under it is inert, so Tab can't walk through controls hidden behind it.
+  // (looked up when needed: this script runs before the page body is parsed)
+  function setInert(on) { var m = document.querySelector('main.art-page'); if (m) m.inert = on; }
   function lock() {
     if (!root.classList.contains('is-open')) return;
-    current = ''; root.classList.remove('is-open'); pin.value = ''; msg.textContent = '';
+    current = ''; root.classList.remove('is-open'); setInert(true); pin.value = ''; msg.textContent = '';
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     document.dispatchEvent(new CustomEvent('xz-locked'));
     setTimeout(function () { pin.focus(); }, 50);
@@ -450,7 +471,7 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
       .then(function (res) {
         busy = false;
         if (res.j.ok) {
-          current = typed; last = Date.now(); msg.textContent = ''; root.classList.add('is-open'); pin.value = ''; pin.blur();
+          current = typed; last = Date.now(); msg.textContent = ''; root.classList.add('is-open'); setInert(false); pin.value = ''; pin.blur();
           document.dispatchEvent(new CustomEvent('xz-unlocked', { detail: res.j }));
         } else refuse(res.status === 403 ? 'Wrong PIN. Try again.' : res.j.error || 'The PIN could not be checked. Try again.');
       }, function () { busy = false; refuse('Could not reach the PIN check. Check the internet connection and try again.'); });
@@ -469,9 +490,9 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
 })();
 </script>
 
-<main class="art-page">
+<main class="art-page" inert>
   <header class="art-head">
-    <div class="art-head-row"><a class="art-logo" href="https://arshgujral.github.io/xing-z-website/" aria-label="Xing-Z website" title="Xing-Z website"></a><span style="display:flex;align-items:center;gap:8px"><button type="button" class="art-theme" id="mode-btn" aria-label="Switch view"></button><button type="button" class="art-theme" id="theme-btn" aria-label="Switch to day mode"></button></span></div>
+    <div class="art-head-row"><a class="art-logo" href="https://arshgujral.github.io/xing-z-website/" aria-label="Xing-Z website" title="Xing-Z website"></a><span style="display:flex;align-items:center;gap:8px"><button type="button" class="art-theme" id="mode-btn" aria-label="Switch view"></button><button type="button" class="art-theme" id="theme-btn" aria-label="Switch to light mode"></button></span></div>
     <h1>Aluminium Rate Tracker</h1>
     <p class="art-status" id="status">Loading saved rates…</p>
     <p class="art-market" id="market"><span class="art-market-state" id="mkt-state"></span></p>
@@ -1003,9 +1024,12 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
     if (typeof m.learn === 'boolean') S.cfg.learn = m.learn;
   }
   function viaWorker(body) {
-    body.pin = window.xzPin ? window.xzPin() : '';
+    var sent = body.pin = window.xzPin ? window.xzPin() : '';
     return fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        // The page locked (or unlocked again) while this was on its way: drop the answer, so a refresh that
+        // lands just after the 3-minute lock can't put the quotes back behind the PIN screen.
+        if (!window.xzPin || window.xzPin() !== sent) return;
         if (!r.ok || !j.ok) throw { status: r.status, msg: j.error || 'The quotes service did not answer (' + r.status + ').' };
         setQuotes(j.quotes || []); setMarkup(j.markup); renderAll();
       }); }, function () { throw { msg: 'Could not reach the quotes service. Check the connection and try again.' }; });
@@ -1033,13 +1057,14 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
   function isDark() { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
   var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>';
   var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg>';
-  // The button shows where it takes you: a sun in night mode, a moon in day mode.
+  // The button shows where it takes you: a sun in dark mode, a moon in light mode (worded as on the website).
   function themeLabel() { var d = isDark(), b = $('theme-btn');
     // keep the phone's browser bar in the page colours when the theme is picked by hand
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', d ? '#050a0a' : '#f3fbfa'); });
-    b.innerHTML = d ? SUN : MOON; b.setAttribute('aria-label', d ? 'Switch to day mode' : 'Switch to night mode'); b.title = d ? 'Day mode' : 'Night mode'; }
-  try { var st = localStorage.getItem('theme'); if (st === 'light' || st === 'dark') root.setAttribute('data-theme', st); } catch (e) {}
-  $('theme-btn').addEventListener('click', function () { var next = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', next); try { localStorage.setItem('theme', next); } catch (e) {} themeLabel(); });
+    b.innerHTML = d ? SUN : MOON; b.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); b.title = d ? 'Light mode' : 'Dark mode'; }
+  // The same key as the Xing-Z website, so light or dark mode chosen on either one carries to the other.
+  try { var st = localStorage.getItem('xingz-theme') || localStorage.getItem('theme'); if (st === 'light' || st === 'dark') root.setAttribute('data-theme', st); } catch (e) {}
+  $('theme-btn').addEventListener('click', function () { var next = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', next); try { localStorage.setItem('xingz-theme', next); localStorage.removeItem('theme'); } catch (e) {} themeLabel(); });
   themeLabel();
   $('q-date').value = iso(new Date());
 
