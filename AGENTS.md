@@ -27,11 +27,7 @@ and a daily log. The owner uses it to cost and negotiate wire purchases. It is a
   (:25 and :55, 9:25 AM to 11:55 PM and just after midnight, India time, Mon-Sat) by an outside timer on
   cron-job.org, with GitHub's own schedules as backup. GitHub often skips its own schedules; that is why the
   outside timer exists.
-- `tracker.html`: the older copy published as a Claude artifact; it reads rates from that artifact's database.
-  The scheduled task that fed it is switched off, so it no longer updates. Keep it working, but `index.html` is the
-  page the owner uses.
-- `daily-update-task.md`, `start-local.bat`: notes for the old artifact task, and a Windows script to run the
-  tracker locally.
+- `start-local.bat`: a Windows script to run the tracker locally.
 - Icons: the Xing-Z Z and bolt in day mode (`favicon.svg`: teal on a light mint tile), with PNG sizes for phones (`favicon-32.png`,
   `apple-touch-icon-v2.png` (the Xing-Z website's iPhone icon), `icon-192.png`, `icon-512.png`) and `manifest.webmanifest` for home-screen installs.
 
