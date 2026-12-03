@@ -502,14 +502,13 @@
   },
   {
    "date": "2026-12-03",
-   "mcx": 302.5,
+   "mcx": 302.0,
    "contract": "31 Dec 2026",
-   "source": "Moneycontrol",
-   "closeType": "live",
-   "asOf": "23:25",
+   "source": "Dhan",
+   "closeType": "last",
    "low": 299.25,
    "high": 303.8
   }
  ],
- "updatedTime": "23:25"
+ "updatedTime": "23:55"
 }
