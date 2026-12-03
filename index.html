@@ -319,6 +319,11 @@ table.is-log td.c-date .art-tag.is-mark { display: inline-block; white-space: no
   white-space: nowrap;
 }
 .art-tip b { font-weight: 600; }
+.art-tip-row { display: block; }
+/* The chart cursor fades in and out; its position and figures are animated in script (xzCursor). */
+.art-tip, .art-cur { opacity: 0; transition: opacity .15s ease; }
+.art-chart.is-cursor .art-tip, .art-chart.is-cursor .art-cur { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .art-tip, .art-cur { transition: none; } }
 .art-empty { color: var(--muted); padding: 26px 14px; text-align: center; margin: 0; }
 .art-form {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
@@ -735,6 +740,72 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
     return e;
   }
   function sv(tag, attrs) { var e = document.createElementNS('http://www.w3.org/2000/svg', tag), k; for (k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+  // The chart cursor, after motion.dev's line graph example: a guide, a dot and a label that glide to the nearest day,
+  // with the label's figures counting to the new values instead of switching. Under reduced motion they jump.
+  // o: { svg, box, W, top, bottom, xs and ys: the points' positions, point(i) -> { date, rows: [[label, value, format], ...] } }.
+  // The dot rides the line while it glides, so it never cuts across the chart between days.
+  // Shared with the scrap view's chart (it runs in a later script, so it is on window).
+  window.xzCursor = function (o) {
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var svg = o.svg, box = o.box, W = o.W;
+    var guide = sv('line', { class: 'art-cur', y1: o.top, y2: o.bottom, stroke: 'var(--muted)', 'stroke-width': 1, 'stroke-dasharray': '3 3' });
+    var dot = sv('circle', { class: 'art-cur', r: 4.5, fill: 'var(--surface)', stroke: 'var(--accent)', 'stroke-width': 2 });
+    var tip = el('div', { class: 'art-tip' }), head = el('b'), figs = [], keys = '', at = null, to = null, idx = -1, on = false, raf = 0, last = 0;
+    tip.setAttribute('aria-hidden', 'true'); tip.append(head); svg.append(guide, dot);
+    function place() {
+      var s = svg.getBoundingClientRect().width / W, w = tip.offsetWidth, flip = to.x * s + 22 + w > box.clientWidth - 4;
+      guide.setAttribute('x1', at.x); guide.setAttribute('x2', at.x); dot.setAttribute('cx', at.x); dot.setAttribute('cy', at.y);
+      tip.style.left = Math.max(4, flip ? at.x * s - w - 6 : at.x * s + 22) + 'px';
+    }
+    function lineY(x) { // the line's height at x, between the two points either side of it
+      var xs = o.xs, ys = o.ys, j = 1;
+      if (x <= xs[0]) return ys[0];
+      while (j < xs.length - 1 && xs[j] < x) j++;
+      var f = xs[j] === xs[j - 1] ? 1 : (x - xs[j - 1]) / (xs[j] - xs[j - 1]);
+      return ys[j - 1] + (ys[j] - ys[j - 1]) * Math.max(0, Math.min(1, f));
+    }
+    function frame(now) {
+      raf = 0; var dt = Math.min(64, last ? now - last : 16.7), busy = false, k = still ? 1 : 1 - Math.pow(0.78, dt / 16.7);
+      last = now;
+      at.x += (to.x - at.x) * k;
+      if (Math.abs(to.x - at.x) < 0.3) { at.x = to.x; at.y = to.y; } else { at.y = lineY(at.x); busy = true; }
+      figs.forEach(function (f) {
+        var t = still ? 1 : Math.min(1, (now - f.start) / 380), e = 1 - Math.pow(1 - t, 3);
+        f.cur = f.from + (f.to - f.from) * e; f.node.textContent = f.fmt(f.cur); if (t < 1) busy = true;
+      });
+      place();
+      if (busy) raf = requestAnimationFrame(frame); else last = 0;
+    }
+    function show(i) {
+      var p = o.point(i), rows = p.rows.filter(Boolean), now = performance.now();
+      if (i !== idx) {
+        idx = i; head.textContent = p.date;
+        var k = rows.map(function (r) { return r[0]; }).join('|');
+        if (k !== keys) { // a different set of lines (a day without an MCX rate): rebuild, no count from the old figures
+          keys = k; tip.replaceChildren(head);
+          figs = rows.map(function (r) { var v = el('span'), line = el('span', { class: 'art-tip-row' }); line.append(r[0] + ' ', v); tip.append(line); return { node: v, cur: r[1] }; });
+        }
+        rows.forEach(function (r, j) { var f = figs[j]; f.from = on ? f.cur : r[1]; f.to = r[1]; f.fmt = r[2]; f.start = now; });
+      }
+      to = { x: o.xs[i], y: o.ys[i] };
+      if (!on) { at = { x: to.x, y: to.y }; on = true; box.classList.add('is-cursor'); } // appears where the pointer is, then glides
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+    function hide() { on = false; box.classList.remove('is-cursor'); }
+    function move(ev) {
+      var rc = svg.getBoundingClientRect(), px = (ev.clientX - rc.left) * (W / rc.width), best = 0, bd = Infinity, j;
+      for (j = 0; j < o.xs.length; j++) { var d = Math.abs(o.xs[j] - px); if (d < bd) { bd = d; best = j; } }
+      show(best);
+    }
+    var timer = 0;
+    svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', function (ev) { clearTimeout(timer); move(ev); }); svg.addEventListener('pointercancel', hide);
+    // A finger "leaves" the chart as soon as it lifts, so a tap's label stays up for a moment instead.
+    svg.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') hide(); });
+    svg.addEventListener('pointerup', function (ev) { if (ev.pointerType !== 'mouse') { clearTimeout(timer); timer = setTimeout(hide, 1800); } });
+    box.classList.remove('is-cursor');
+    return tip;
+  };
   var MK = { '32': 'markupPct', '33': 'markup33', '38': 'markup38' }, INP = { '32': 'markup', '33': 'markup33', '38': 'markup38' };
   function rateOn(date) { var r = null, i; for (i = 0; i < S.rates.length; i++) { if (S.rates[i].date <= date) r = S.rates[i]; else break; } return r; }
   function quoteMcx(q) { if (okNum(q.mcxAtQuote)) return q.mcxAtQuote; var r = rateOn(q.date); return r ? r.mcx : null; }
@@ -894,24 +965,10 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
     svg.append(sv('circle', { cx: X(xs[li]), cy: Y(vals[li]), r: 4.5, fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 2 }));
     var lt = sv('text', { x: X(xs[li]) + 9, y: Y(vals[li]) + 4, 'text-anchor': 'start', style: 'fill: var(--ink); font-weight: 600; font-size: 12px' });
     lt.textContent = num(vals[li]); svg.append(lt);
-    var guide = sv('line', { y1: m.t, y2: m.t + ih, stroke: 'var(--muted)', 'stroke-width': 1, 'stroke-dasharray': '3 3', visibility: 'hidden' });
-    var dot = sv('circle', { r: 4.5, fill: 'var(--surface)', stroke: 'var(--accent)', 'stroke-width': 2, visibility: 'hidden' });
-    svg.append(guide, dot);
-    var tip = el('div', { class: 'art-tip' }); tip.hidden = true;
-    function move(ev) {
-      var rc = svg.getBoundingClientRect(), px = (ev.clientX - rc.left) * (W / rc.width), best = 0, bd = Infinity, j;
-      for (j = 0; j < xs.length; j++) { var dd = Math.abs(X(xs[j]) - px); if (dd < bd) { bd = dd; best = j; } }
-      var p = pts[best], cx = X(xs[best]);
-      guide.setAttribute('x1', cx); guide.setAttribute('x2', cx); guide.setAttribute('visibility', 'visible');
-      dot.setAttribute('cx', cx); dot.setAttribute('cy', Y(p.mcx)); dot.setAttribute('visibility', 'visible');
-      tip.replaceChildren(el('b', { text: fmtD(p.date) }), el('br'), 'MCX ' + num(p.mcx), el('br'), 'Before tax ' + num(exTax(p.mcx)), el('br'), 'With tax ' + whole(fin(p.mcx)));
-      tip.hidden = false;
-      var left = cx * (rc.width / W) + 8 + 14; if (left + tip.offsetWidth > box.clientWidth - 4) left = cx * (rc.width / W) + 8 - tip.offsetWidth - 14;
-      tip.style.left = Math.max(4, left) + 'px';
-    }
-    function leave() { tip.hidden = true; guide.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); }
-    svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); svg.addEventListener('pointerleave', leave); svg.addEventListener('pointercancel', leave);
-    svg.addEventListener('pointerup', function (ev) { if (ev.pointerType !== 'mouse') setTimeout(leave, 1800); });
+    var tip = window.xzCursor({ svg: svg, box: box, W: W, top: m.t, bottom: m.t + ih, xs: xs.map(X), ys: vals.map(Y), point: function (j) {
+      var p = pts[j];
+      return { date: fmtD(p.date), rows: [['MCX', p.mcx, num], ['Before tax', exTax(p.mcx), num], ['With tax', fin(p.mcx), whole]] };
+    } });
     box.append(svg, tip);
   }
 
@@ -1315,25 +1372,10 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
     svg.append(sv('path', { d: pathFor(function (p) { return p.rate; }), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
     var li = pts.length - 1;
     svg.append(sv('circle', { cx: X(xs[li]), cy: Y(series[li]), r: 4.5, fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 2 }));
-    var guide = sv('line', { y1: m.t, y2: m.t + ih, stroke: 'var(--muted)', 'stroke-width': 1, 'stroke-dasharray': '3 3', visibility: 'hidden' });
-    var dot = sv('circle', { r: 4.5, fill: 'var(--surface)', stroke: 'var(--accent)', 'stroke-width': 2, visibility: 'hidden' });
-    svg.append(guide, dot);
-    var tip = el('div', { class: 'art-tip' }); tip.hidden = true;
-    function mv(ev) {
-      var rc = svg.getBoundingClientRect(), px = (ev.clientX - rc.left) * (W / rc.width), best = 0, bd = Infinity, j;
-      for (j = 0; j < xs.length; j++) { var dd = Math.abs(X(xs[j]) - px); if (dd < bd) { bd = dd; best = j; } }
-      var p = pts[best], cx = X(xs[best]);
-      guide.setAttribute('x1', cx); guide.setAttribute('x2', cx); guide.setAttribute('visibility', 'visible');
-      dot.setAttribute('cx', cx); dot.setAttribute('cy', Y(p.rate)); dot.setAttribute('visibility', 'visible');
-      var kids = [el('b', { text: fmtD(p.date) }), el('br'), 'Scrap ' + num(p.rate)];
-      if (mcxBy[p.date] != null) kids.push(el('br'), 'MCX ' + num(mcxBy[p.date]), el('br'), 'Spread ' + signed(p.rate - mcxBy[p.date]));
-      tip.replaceChildren.apply(tip, kids); tip.hidden = false;
-      var left = cx * (rc.width / W) + 22; if (left + tip.offsetWidth > box.clientWidth - 4) left = cx * (rc.width / W) - tip.offsetWidth - 6;
-      tip.style.left = Math.max(4, left) + 'px';
-    }
-    function lv() { tip.hidden = true; guide.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); }
-    svg.addEventListener('pointermove', mv); svg.addEventListener('pointerdown', mv); svg.addEventListener('pointerleave', lv); svg.addEventListener('pointercancel', lv);
-    svg.addEventListener('pointerup', function (ev) { if (ev.pointerType !== 'mouse') setTimeout(lv, 1800); });
+    var tip = window.xzCursor({ svg: svg, box: box, W: W, top: m.t, bottom: m.t + ih, xs: xs.map(X), ys: series.map(Y), point: function (j) {
+      var p = pts[j], mc = mcxBy[p.date];
+      return { date: fmtD(p.date), rows: [['Scrap', p.rate, num], mc != null && ['MCX', mc, num], mc != null && ['Spread', p.rate - mc, signed]] };
+    } });
     box.append(svg, tip);
   }
 
