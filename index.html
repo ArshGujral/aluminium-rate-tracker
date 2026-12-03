@@ -150,31 +150,16 @@ body {
 a.art-logo:hover { opacity: .8; }
 a.art-logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 /* The same size and corners as the website's header buttons (AluRatesLink, ThemeToggle). */
-.art-theme { width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 999px; display: inline-grid; place-items: center; flex: none; }
+.art-theme { width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 14px; display: inline-grid; place-items: center; flex: none; }
 .art-theme svg { width: 20px; height: 20px; display: block; }
 .art-head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
-/* The logo row is the website's header (PageHeader.jsx): floating Liquid Glass capsules, the logo in one and each
-   button its own round drop of glass. */
-.art-head-row { padding-block: 8px; margin-bottom: 6px; }
-.art-logo-cap { display: inline-flex; align-items: center; height: 52px; padding: 0 18px; margin-left: -12px; }
-
-/* Liquid Glass, after iOS (the website's .lg in src/index.css): a clear slab with a bright rim catching light at the top
-   left, a softer one bottom right, a little light held inside the edge and a soft shadow under it. In Chromium
-   xzGlass (script) swaps the frosted blur for real refraction at the rim; elsewhere it stays frosted. */
-.lg {
-  --lg-tint: rgba(255, 255, 255, 0.46); --lg-hover: rgba(255, 255, 255, 0.66); --lg-rim: 255, 255, 255; --lg-drop: rgba(20, 60, 52, 0.2);
-  border-radius: 999px; background: var(--lg-tint);
-  -webkit-backdrop-filter: blur(12px) saturate(170%); backdrop-filter: blur(12px) saturate(170%);
-  box-shadow: inset 1.5px 1.5px 0.5px -1px rgba(var(--lg-rim), 0.95), inset -1px -1px 0.5px -0.5px rgba(var(--lg-rim), 0.45),
-    inset 0 0 0 0.5px rgba(var(--lg-rim), 0.16), inset 0 0 18px rgba(var(--lg-rim), 0.09), 0 10px 28px -8px var(--lg-drop);
+/* The logo row sits in the website's glass header bar (PageHeader.jsx): the bar reaches 12px past the content on each
+   side, as the stuck gauge bar does, so the logo still lines up with the title below. */
+.art-head-row { position: relative; isolation: isolate; padding-block: 8px; margin-bottom: 6px; }
+.art-head-row::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 -12px; border-radius: 16px; background-color: var(--bar-solid);
+  box-shadow: inset 0 1px 1px rgba(var(--glass-edge), calc(0.1 * var(--glass-edge-strength))), 0 0 0 1px rgba(var(--fg-rgb), 0.08), 0 10px 30px var(--bar-shadow);
 }
-:root[data-theme="dark"] .lg { --lg-tint: rgba(20, 28, 27, 0.42); --lg-hover: rgba(44, 54, 52, 0.5); --lg-drop: rgba(0, 0, 0, 0.38); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .lg { --lg-tint: rgba(20, 28, 27, 0.42); --lg-hover: rgba(44, 54, 52, 0.5); --lg-drop: rgba(0, 0, 0, 0.38); }
-}
-button.lg, button.lg:hover:not(:disabled) { background: var(--lg-tint); }
-button.lg:hover:not(:disabled) { background: var(--lg-hover); }
-button.lg::before { display: none; }
 .art-head h1 {
   font-family: var(--font-display); font-weight: 400; font-size: 1.7rem; line-height: 1.2; letter-spacing: -0.02em;
   margin: 0; text-wrap: balance;
@@ -310,20 +295,20 @@ table.is-log td.c-date .art-tag.is-mark { display: inline-block; white-space: no
 .art-sec h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; letter-spacing: -0.01em; margin: 0; }
 .art-hint { color: var(--muted); font-size: 0.87rem; margin: 0; max-width: 65ch; }
 .art-range { display: flex; flex-wrap: wrap; gap: 6px; }
-/* The gauge switch is an iOS tab bar in Liquid Glass (.lg): a soft tinted drop glides to the chosen gauge, squeezing
-   as it sets off and landing with a little give. While it moves it swells, magnifies the labels under it and bends them
-   at its rim (gaugeThumb in script sets --lens, 0 at rest to 1 at full swell). */
-.art-rail { position: relative; gap: 2px; padding: 5px; }
+/* The gauge switch is the Xing-Z website's header rail: brushed metal with a liquid glass lens that glides to the chosen
+   gauge, squeezing as it sets off and landing with a little give. While it moves it swells, magnifies the labels under it
+   and bends them at its rim (gaugeThumb in script sets --lens, 0 at rest to 1 at full swell). */
+.art-rail { position: relative; gap: 2px; padding: 4px; border-radius: 14px; background: linear-gradient(180deg, #f4f6f5 0%, #dce2e0 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(20, 50, 45, 0.12), 0 6px 16px rgba(20, 60, 52, 0.12); }
 .art-rail button, .art-rail button:hover:not(:disabled), .art-rail button.is-on, .art-rail button.is-on:hover:not(:disabled) {
-  z-index: 1; background: transparent; box-shadow: none; border-radius: 999px; font-weight: 600; color: rgba(15, 32, 29, 0.78); }
-.art-rail button:hover:not(:disabled) { color: #0f1d1b; }
-.art-rail button.is-on, .art-rail button.is-on:hover:not(:disabled) { color: var(--accent); }
+  z-index: 1; background: transparent; box-shadow: none; border-radius: 10px; font-weight: 600; color: rgba(20, 38, 35, 0.68); }
+.art-rail button:hover:not(:disabled), .art-rail button.is-on, .art-rail button.is-on:hover:not(:disabled) { color: #0f1d1b; }
 .art-rail button::before { display: none; }
-.art-thumb { position: absolute; left: 0; top: 5px; bottom: 5px; width: 0; border-radius: 999px; pointer-events: none;
+.art-thumb { position: absolute; left: 0; top: 4px; bottom: 4px; width: 0; border-radius: 10px; pointer-events: none;
   /* Above the labels: the lens shows its own copy of them, so the rail's text must not draw over it. */
   z-index: 2; overflow: hidden;
-  background: radial-gradient(120% 140% at 50% 0%, rgba(240, 251, 248, 0.98) 0%, rgba(214, 239, 233, 0.97) 100%);
-  box-shadow: inset 1px 1px 0.5px -0.5px #fff, inset 0 0 0 0.5px rgba(26, 122, 107, 0.12),
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(250, 252, 251, 0.95) 100%);
+  box-shadow: inset 0 1px 0.5px #fff, inset 0 0 0 0.5px rgba(20, 50, 45, 0.08),
     inset 0 0 calc(6px + 8px * var(--lens, 0)) rgba(20, 60, 52, calc(0.04 + 0.08 * var(--lens, 0))),
     0 calc(3px + 5px * var(--lens, 0)) calc(10px + 12px * var(--lens, 0)) rgba(20, 60, 52, 0.18); }
 /* The rim bends light: a thin rainbow edge, faint at rest and bright while the lens swells. */
@@ -335,20 +320,22 @@ table.is-log td.c-date .art-tag.is-mark { display: inline-block; white-space: no
 .art-lens-copy button { position: absolute; margin: 0; box-sizing: border-box; white-space: nowrap; display: flex; align-items: center; justify-content: center; }
 .art-thumb.is-squeeze { animation: art-squeeze .78s both; }
 @keyframes art-squeeze { 0% { scale: 1 1; } 23% { scale: 1.06 0.86; } 50% { scale: 0.98 1.04; } 72% { scale: 1.01 0.99; } 100% { scale: 1 1; } }
-:root[data-theme="dark"] .art-rail button { color: rgba(236, 242, 241, 0.82); }
-:root[data-theme="dark"] .art-rail button:hover:not(:disabled) { color: #fff; }
-:root[data-theme="dark"] .art-rail button.is-on { color: var(--accent-hi); }
+:root[data-theme="dark"] .art-rail { background: linear-gradient(180deg, #262c2b 0%, #141817 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 20px rgba(0, 0, 0, 0.35); }
+:root[data-theme="dark"] .art-rail button { color: rgba(225, 232, 230, 0.72); }
+:root[data-theme="dark"] .art-rail button:hover:not(:disabled), :root[data-theme="dark"] .art-rail button.is-on { color: #fff; }
 :root[data-theme="dark"] .art-thumb {
-  border-radius: 999px; background: radial-gradient(120% 140% at 50% 0%, rgba(58, 88, 83, 0.97) 0%, rgba(34, 56, 52, 0.97) 100%);
+  background: linear-gradient(180deg, rgba(74, 84, 82, 0.94) 0%, rgba(38, 44, 43, 0.94) 55%, rgba(52, 60, 58, 0.94) 100%);
   box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.55), inset 0 -1px 0.5px rgba(255, 255, 255, 0.18), inset 0 0 0 0.5px rgba(255, 255, 255, 0.22),
     inset 0 0 calc(6px + 8px * var(--lens, 0)) rgba(255, 255, 255, calc(0.06 + 0.14 * var(--lens, 0))),
     0 calc(4px + 6px * var(--lens, 0)) calc(14px + 12px * var(--lens, 0)) rgba(0, 0, 0, 0.35); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .art-rail button { color: rgba(236, 242, 241, 0.82); }
-  :root:not([data-theme="light"]) .art-rail button:hover:not(:disabled) { color: #fff; }
-  :root:not([data-theme="light"]) .art-rail button.is-on { color: var(--accent-hi); }
+  :root:not([data-theme="light"]) .art-rail { background: linear-gradient(180deg, #262c2b 0%, #141817 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 20px rgba(0, 0, 0, 0.35); }
+  :root:not([data-theme="light"]) .art-rail button { color: rgba(225, 232, 230, 0.72); }
+  :root:not([data-theme="light"]) .art-rail button:hover:not(:disabled), :root:not([data-theme="light"]) .art-rail button.is-on { color: #fff; }
   :root:not([data-theme="light"]) .art-thumb {
-    border-radius: 999px; background: radial-gradient(120% 140% at 50% 0%, rgba(58, 88, 83, 0.97) 0%, rgba(34, 56, 52, 0.97) 100%);
+    background: linear-gradient(180deg, rgba(74, 84, 82, 0.94) 0%, rgba(38, 44, 43, 0.94) 55%, rgba(52, 60, 58, 0.94) 100%);
     box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.55), inset 0 -1px 0.5px rgba(255, 255, 255, 0.18), inset 0 0 0 0.5px rgba(255, 255, 255, 0.22),
       inset 0 0 calc(6px + 8px * var(--lens, 0)) rgba(255, 255, 255, calc(0.06 + 0.14 * var(--lens, 0))),
       0 calc(4px + 6px * var(--lens, 0)) calc(14px + 12px * var(--lens, 0)) rgba(0, 0, 0, 0.35); }
@@ -356,13 +343,14 @@ table.is-log td.c-date .art-tag.is-mark { display: inline-block; white-space: no
 @media (prefers-reduced-motion: reduce) { .art-thumb.is-squeeze { animation: none; } }
 .art-gauge { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: -14px; }
 /* The gauge picker stays at the top of the screen while scrolling, so the gauge can be changed from any section.
-   Once it sticks (.is-stuck, set by an IntersectionObserver) only its glass bar floats there, as on iOS. */
+   Once it sticks it becomes the website's floating glass nav bar (.is-stuck, set by an IntersectionObserver). */
 .art-gauge { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 20; padding-block: 10px; margin-top: -10px; margin-bottom: -24px; }
 .art-gauge::before {
   content: ""; position: absolute; z-index: -1; inset: 0 -12px; border-radius: 16px;
   background: transparent; transition: background-color .4s ease, box-shadow .4s ease;
 }
-.art-gauge.is-stuck > .art-label { visibility: hidden; }
+.art-gauge.is-stuck::before { background-color: var(--bar-solid); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: inset 0 1px 1px rgba(var(--glass-edge), calc(0.1 * var(--glass-edge-strength))), 0 0 0 1px rgba(var(--fg-rgb), 0.08), 0 10px 30px var(--bar-shadow); }
 .art-gauge-mark { height: 1px; margin-bottom: -29px; } /* cancels the page gap it would otherwise add */
 .art-chart {
   position: relative; background: var(--surface); border: 1px solid var(--line);
@@ -479,7 +467,6 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
   .art-gauge .art-range { display: grid; grid-template-columns: repeat(3, 1fr); }
   .art-gauge .art-range button { padding: 8px 4px; white-space: nowrap; font-size: 0.92rem; }
   .art-gauge.is-stuck > .art-label { display: none; }
-  .art-logo-cap { margin-left: -6px; }
   .art-gauge-mark { margin-bottom: -23px; }
   .art-signal { padding: 14px 16px; }
   .art-field { flex: 1 1 calc(50% - 6px); }
@@ -586,7 +573,7 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
 
 <main class="art-page" inert>
   <header class="art-head">
-    <div class="art-head-row"><span class="lg art-logo-cap"><a class="art-logo" href="https://arshgujral.github.io/xing-z-website/" aria-label="Xing-Z website" title="Xing-Z website"></a></span><span style="display:flex;align-items:center;gap:8px"><button type="button" class="art-theme lg" id="mode-btn" aria-label="Switch view"></button><button type="button" class="art-theme lg" id="theme-btn" aria-label="Switch to light mode"></button></span></div>
+    <div class="art-head-row"><a class="art-logo" href="https://arshgujral.github.io/xing-z-website/" aria-label="Xing-Z website" title="Xing-Z website"></a><span style="display:flex;align-items:center;gap:8px"><button type="button" class="art-theme" id="mode-btn" aria-label="Switch view"></button><button type="button" class="art-theme" id="theme-btn" aria-label="Switch to light mode"></button></span></div>
     <h1>Aluminium Rate Tracker</h1>
     <p class="art-status" id="status">Loading saved rates…</p>
     <p class="art-market" id="market"><span class="art-market-state" id="mkt-state"></span></p>
@@ -615,7 +602,7 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
   <div class="art-gauge-mark" id="gauge-mark" aria-hidden="true"></div>
   <div class="art-gauge" id="gauge-bar">
     <span class="art-label" id="gauge-label">Gauge</span>
-    <div class="art-range art-rail lg" role="group" aria-labelledby="gauge-label">
+    <div class="art-range art-rail" role="group" aria-labelledby="gauge-label">
       <span class="art-thumb" aria-hidden="true"></span>
       <button type="button" data-gauge="32">Up to 32 SWG</button>
       <button type="button" data-gauge="33">33 SWG</button>
@@ -952,56 +939,6 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
   function exTax(m, g) { return m * (1 + markupFor(g || S.gauge) / 100); }
   function fin(m, g) { var v = Math.round(exTax(m, g) * (1 + S.cfg.taxPct / 100) * 100) / 100; return Math.ceil(v - 1e-9); }
   function whole(n) { return Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 }); }
-
-  // Liquid Glass refraction (the website's src/liquidGlass.jsx). Chromium can run an SVG filter as a backdrop-filter,
-  // so there each .lg slab bends the page at its rounded rim, the colours splitting a little at the very edge. A
-  // displacement map, drawn once per size, holds how far and which way each pixel looks: flat in the middle, further
-  // and further inward across the rim. Safari and Firefox keep the frosted blur from the stylesheet.
-  (function () {
-    var brands = navigator.userAgentData && navigator.userAgentData.brands;
-    if (!brands || !brands.some(function (b) { return /Chromium|Google Chrome|Microsoft Edge/.test(b.brand); }) || !window.ResizeObserver) return;
-    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), n = 0;
-    svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
-    document.body.appendChild(svg);
-    function node(name, attrs) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
-    function map(w, h, radius, bezel) {
-      var c = document.createElement('canvas'); c.width = w; c.height = h;
-      var ctx = c.getContext('2d'), img = ctx.createImageData(w, h), px = img.data, r = Math.min(radius, w / 2, h / 2), hx = w / 2, hy = h / 2;
-      for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
-        var dx = x + 0.5 - hx, dy = y + 0.5 - hy, qx = Math.abs(dx) - (hx - r), qy = Math.abs(dy) - (hy - r), inside, nx = 0, ny = 0;
-        if (qx > 0 && qy > 0) { var l = Math.hypot(qx, qy) || 1; inside = r - l; nx = qx / l * Math.sign(dx); ny = qy / l * Math.sign(dy); }
-        else if (qx > qy) { inside = r - qx; nx = Math.sign(dx); } else { inside = r - qy; ny = Math.sign(dy); }
-        var t = Math.min(1, Math.max(0, inside / bezel)), f = 1 - Math.sqrt(1 - (1 - t) * (1 - t)), i = (y * w + x) * 4;
-        px[i] = 128 - nx * f * 127; px[i + 1] = 128 - ny * f * 127; px[i + 2] = 128; px[i + 3] = 255;
-      }
-      ctx.putImageData(img, 0, 0); return c.toDataURL();
-    }
-    var ONLY = { r: '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0', g: '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0', b: '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0' };
-    function glass(el, bezel, bend) {
-      var id = 'lg-' + (++n), f = node('filter', { id: id, x: 0, y: 0, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' });
-      var img = node('feImage', { x: 0, y: 0, preserveAspectRatio: 'none', result: 'map' });
-      f.appendChild(node('feGaussianBlur', { 'in': 'SourceGraphic', stdDeviation: 1.2, result: 'soft' })); f.appendChild(img);
-      ['r', 'g', 'b'].forEach(function (c, i) {
-        f.appendChild(node('feDisplacementMap', { 'in': 'soft', in2: 'map', xChannelSelector: 'R', yChannelSelector: 'G', scale: 2 * bend * (1 + i * 0.07), result: 'd' + c }));
-        f.appendChild(node('feColorMatrix', { 'in': 'd' + c, type: 'matrix', values: ONLY[c], result: c }));
-      });
-      f.appendChild(node('feBlend', { 'in': 'r', in2: 'g', mode: 'screen', result: 'rg' }));
-      f.appendChild(node('feBlend', { 'in': 'rg', in2: 'b', mode: 'screen', result: 'rgb' }));
-      f.appendChild(node('feColorMatrix', { 'in': 'rgb', type: 'saturate', values: 1.5 }));
-      svg.appendChild(f);
-      var size = '';
-      function draw() {
-        var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
-        if (!w || !h || size === w + 'x' + h) return;
-        size = w + 'x' + h;
-        f.setAttribute('width', w); f.setAttribute('height', h); img.setAttribute('width', w); img.setAttribute('height', h);
-        img.setAttribute('href', map(w, h, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, Math.min(bezel, w / 2, h / 2)));
-        el.style.backdropFilter = 'url(#' + id + ')';
-      }
-      draw(); new ResizeObserver(draw).observe(el);
-    }
-    document.querySelectorAll('.lg').forEach(function (el) { var big = el.offsetHeight > 48 || el.classList.contains('art-rail'); glass(el, big ? 16 : 12, big ? 16 : 9); });
-  })();
 
   // Glides the gauge switch's glass lens to the chosen gauge, with the website rail's squeeze as it sets off.
   // Liquid Glass, after iOS: on the way it swells, magnifies the labels under it and fringes them with colour at its rim.
