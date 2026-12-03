@@ -295,6 +295,37 @@ table.is-log td.c-date .art-tag.is-mark { display: inline-block; white-space: no
 .art-sec h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; letter-spacing: -0.01em; margin: 0; }
 .art-hint { color: var(--muted); font-size: 0.87rem; margin: 0; max-width: 65ch; }
 .art-range { display: flex; flex-wrap: wrap; gap: 6px; }
+/* The gauge switch is the Xing-Z website's header rail: brushed metal with a glass lens that glides to the chosen gauge,
+   squeezing as it sets off and landing with a little give (placed by gaugeThumb in script). */
+.art-rail { position: relative; gap: 2px; padding: 4px; border-radius: 14px; background: linear-gradient(180deg, #f4f6f5 0%, #dce2e0 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(20, 50, 45, 0.12), 0 6px 16px rgba(20, 60, 52, 0.12); }
+.art-rail button, .art-rail button:hover:not(:disabled), .art-rail button.is-on, .art-rail button.is-on:hover:not(:disabled) {
+  z-index: 1; background: transparent; box-shadow: none; border-radius: 10px; font-weight: 600; color: rgba(20, 38, 35, 0.68); }
+.art-rail button:hover:not(:disabled), .art-rail button.is-on, .art-rail button.is-on:hover:not(:disabled) { color: #0f1d1b; }
+.art-rail button::before { display: none; }
+.art-thumb { position: absolute; left: 0; top: 4px; bottom: 4px; width: 0; border-radius: 10px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.55) 100%);
+  box-shadow: inset 0 1px 0.5px #fff, inset 0 0 0 0.5px rgba(20, 50, 45, 0.08), 0 3px 10px rgba(20, 60, 52, 0.18);
+  transition: transform .5s cubic-bezier(.32, 0, .22, 1.03), width .5s cubic-bezier(.32, 0, .22, 1.03); }
+.art-thumb.is-squeeze { animation: art-squeeze .78s both; }
+@keyframes art-squeeze { 0% { scale: 1 1; } 23% { scale: 1.06 0.86; } 50% { scale: 0.98 1.04; } 72% { scale: 1.01 0.99; } 100% { scale: 1 1; } }
+:root[data-theme="dark"] .art-rail { background: linear-gradient(180deg, #262c2b 0%, #141817 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 20px rgba(0, 0, 0, 0.35); }
+:root[data-theme="dark"] .art-rail button { color: rgba(225, 232, 230, 0.72); }
+:root[data-theme="dark"] .art-rail button:hover:not(:disabled), :root[data-theme="dark"] .art-rail button.is-on { color: #fff; }
+:root[data-theme="dark"] .art-thumb {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.14) 100%);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.55), inset 0 -1px 0.5px rgba(255, 255, 255, 0.18), inset 0 0 0 0.5px rgba(255, 255, 255, 0.22), 0 4px 14px rgba(0, 0, 0, 0.35); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .art-rail { background: linear-gradient(180deg, #262c2b 0%, #141817 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 20px rgba(0, 0, 0, 0.35); }
+  :root:not([data-theme="light"]) .art-rail button { color: rgba(225, 232, 230, 0.72); }
+  :root:not([data-theme="light"]) .art-rail button:hover:not(:disabled), :root:not([data-theme="light"]) .art-rail button.is-on { color: #fff; }
+  :root:not([data-theme="light"]) .art-thumb {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.14) 100%);
+    box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.55), inset 0 -1px 0.5px rgba(255, 255, 255, 0.18), inset 0 0 0 0.5px rgba(255, 255, 255, 0.22), 0 4px 14px rgba(0, 0, 0, 0.35); }
+}
+@media (prefers-reduced-motion: reduce) { .art-thumb { transition: none; } .art-thumb.is-squeeze { animation: none; } }
 .art-gauge { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: -14px; }
 /* The gauge picker stays at the top of the screen while scrolling, so the gauge can be changed from any section.
    Once it sticks it becomes the website's floating glass nav bar (.is-stuck, set by an IntersectionObserver). */
@@ -556,7 +587,8 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
   <div class="art-gauge-mark" id="gauge-mark" aria-hidden="true"></div>
   <div class="art-gauge" id="gauge-bar">
     <span class="art-label" id="gauge-label">Gauge</span>
-    <div class="art-range" role="group" aria-labelledby="gauge-label">
+    <div class="art-range art-rail" role="group" aria-labelledby="gauge-label">
+      <span class="art-thumb" aria-hidden="true"></span>
       <button type="button" data-gauge="32">Up to 32 SWG</button>
       <button type="button" data-gauge="33">33 SWG</button>
       <button type="button" data-gauge="38">38 SWG</button>
@@ -893,12 +925,27 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
   function fin(m, g) { var v = Math.round(exTax(m, g) * (1 + S.cfg.taxPct / 100) * 100) / 100; return Math.ceil(v - 1e-9); }
   function whole(n) { return Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 }); }
 
+  // Glides the gauge switch's glass lens to the chosen gauge, with the website rail's squeeze as it sets off.
+  // The first placing, and any after a resize, jumps there instead.
+  function gaugeThumb(animate) {
+    var rail = document.querySelector('#gauge-bar .art-rail'), t = rail && rail.querySelector('.art-thumb'), on = rail && rail.querySelector('.is-on');
+    if (!on || !on.offsetWidth) return;
+    var x = on.offsetLeft, w = on.offsetWidth, was = t.getAttribute('data-x');
+    if (was === String(x) && t.style.width === w + 'px') return;
+    if (!animate || was == null) { t.style.transition = 'none'; }
+    else if (was !== String(x)) { t.classList.remove('is-squeeze'); void t.offsetWidth; t.classList.add('is-squeeze'); }
+    t.style.transform = 'translateX(' + x + 'px)'; t.style.width = w + 'px'; t.setAttribute('data-x', x);
+    if (t.style.transition) { void t.offsetWidth; t.style.transition = ''; }
+    if (!gaugeThumb.watch && window.ResizeObserver) { gaugeThumb.watch = new ResizeObserver(function () { gaugeThumb(false); }); gaugeThumb.watch.observe(rail); }
+  }
+
   function renderSummary() {
     var n = S.rates.length, last = n ? S.rates[n - 1] : null, prev = n > 1 ? S.rates[n - 2] : null;
     var gname = S.gauge === '32' ? 'Up to 32 SWG' : S.gauge + ' SWG';
     $('ex-label').textContent = gname + ' before tax'; $('fin-label').textContent = gname + ' with tax';
     $('wrap-markup').hidden = S.gauge !== '32'; $('wrap-markup33').hidden = S.gauge !== '33'; $('wrap-markup38').hidden = S.gauge !== '38';
     document.querySelectorAll('[data-gauge]').forEach(function (b) { var on = b.getAttribute('data-gauge') === S.gauge; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    gaugeThumb(true);
     ['32', '33', '38'].forEach(function (g) {
       var inp = $(INP[g]), L = active(g);
       inp.disabled = !S.canWrite || !!L;
