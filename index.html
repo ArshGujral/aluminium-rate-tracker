@@ -317,6 +317,17 @@ table.is-log td.c-date .art-tag.is-mark { display: inline-block; white-space: no
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   opacity: calc(0.15 + 0.7 * var(--lens, 0)); pointer-events: none; }
 .art-lens-copy { position: absolute; left: 0; pointer-events: none; }
+.art-lens-labels { position: absolute; inset: 0; }
+.art-lens-tint { position: absolute; border-radius: 10px; opacity: calc(1 - 0.88 * var(--lens, 0)); }
+/* The glass's own highlights, drawn over the copy so they stay while the tint clears. */
+.art-thumb::before { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 1px 0.5px #fff, inset 0 0 0 0.5px rgba(20, 50, 45, 0.1), inset 0 0 calc(6px + 8px * var(--lens, 0)) rgba(20, 60, 52, calc(0.04 + 0.12 * var(--lens, 0))); }
+:root[data-theme="dark"] .art-thumb::before { box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.55), inset 0 -1px 0.5px rgba(255, 255, 255, 0.18),
+  inset 0 0 0 0.5px rgba(255, 255, 255, 0.22), inset 0 0 calc(6px + 8px * var(--lens, 0)) rgba(255, 255, 255, calc(0.06 + 0.2 * var(--lens, 0))); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .art-thumb::before { box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.55), inset 0 -1px 0.5px rgba(255, 255, 255, 0.18),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.22), inset 0 0 calc(6px + 8px * var(--lens, 0)) rgba(255, 255, 255, calc(0.06 + 0.2 * var(--lens, 0))); }
+}
 .art-lens-copy button { position: absolute; margin: 0; box-sizing: border-box; white-space: nowrap; display: flex; align-items: center; justify-content: center; }
 .art-thumb.is-squeeze { animation: art-squeeze .78s both; }
 @keyframes art-squeeze { 0% { scale: 1 1; } 23% { scale: 1.06 0.86; } 50% { scale: 0.98 1.04; } 72% { scale: 1.01 0.99; } 100% { scale: 1 1; } }
@@ -956,11 +967,17 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
     if (!copy) { copy = document.createElement('div'); copy.className = 'art-lens-copy'; copy.setAttribute('inert', ''); t.appendChild(copy); }
     copy.textContent = '';
     copy.style.width = rail.offsetWidth + 'px'; copy.style.height = rail.offsetHeight + 'px'; copy.style.top = -t.offsetTop + 'px';
+    // The copy carries the rail's own surface too, under a tint that is the selection's colour at rest and clears while
+    // the lens travels, so on the move it reads as clear glass over the switch.
+    var surface = getComputedStyle(rail), tint = document.createElement('span'), labels = document.createElement('span');
+    copy.style.backgroundColor = surface.backgroundColor; copy.style.backgroundImage = surface.backgroundImage;
+    tint.className = 'art-lens-tint'; tint.style.backgroundImage = getComputedStyle(t).backgroundImage;
+    labels.className = 'art-lens-labels'; copy.appendChild(tint); copy.appendChild(labels);
     rail.querySelectorAll('button[data-gauge]').forEach(function (b) {
       var c = b.cloneNode(true);
       c.removeAttribute('data-gauge'); c.removeAttribute('aria-pressed'); c.tabIndex = -1;
       c.style.left = b.offsetLeft + 'px'; c.style.top = b.offsetTop + 'px'; c.style.width = b.offsetWidth + 'px'; c.style.height = b.offsetHeight + 'px';
-      copy.appendChild(c);
+      labels.appendChild(c);
     });
     return copy;
   }
@@ -975,7 +992,9 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
       t.style.transform = 'translateX(' + st.x + 'px)'; t.style.width = st.w + 'px';
       copy.style.transformOrigin = (st.x + st.w / 2) + 'px ' + (t.offsetTop + t.offsetHeight / 2) + 'px';
       copy.style.transform = 'translateX(' + (-st.x) + 'px) scale(' + st.m + ')';
-      copy.style.filter = k > 0.02 ? 'drop-shadow(' + (-1.4 * k).toFixed(2) + 'px 0 rgba(255,40,110,' + (0.6 * k).toFixed(2) + ')) drop-shadow(' + (1.4 * k).toFixed(2) + 'px 0 rgba(30,150,255,' + (0.6 * k).toFixed(2) + '))' : 'none';
+      var tint = copy.querySelector('.art-lens-tint');
+      tint.style.left = st.x + 'px'; tint.style.top = t.offsetTop + 'px'; tint.style.width = st.w + 'px'; tint.style.height = t.offsetHeight + 'px';
+      copy.querySelector('.art-lens-labels').style.filter = k > 0.02 ? 'drop-shadow(' + (-1.4 * k).toFixed(2) + 'px 0 rgba(255,40,110,' + (0.6 * k).toFixed(2) + ')) drop-shadow(' + (1.4 * k).toFixed(2) + 'px 0 rgba(30,150,255,' + (0.6 * k).toFixed(2) + '))' : 'none';
       t.style.setProperty('--lens', k.toFixed(3));
     }
     cancelAnimationFrame(st.raf); st.raf = 0;
