@@ -247,7 +247,7 @@ button.is-on:hover:not(:disabled), button.is-primary:hover:not(:disabled) { back
 /* On wide screens the range meter fills the right of the signal card; it drops under the text on narrow ones. */
 .art-signal-text { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 @media (min-width: 761px) {
-  .art-signal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); column-gap: 28px; align-items: center; }
+  .art-signal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); column-gap: 28px; align-items: start; /* both labels on one line */ }
   .art-meter { border-left: 1px solid var(--line); padding-left: 24px; }
 }
 .art-meter { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
@@ -382,7 +382,7 @@ td .art-tag { color: var(--muted); font-size: 0.78rem; }
   input[type="number"], input[type="text"], input[type="date"], select { font-size: 16px; padding: 10px; }
   .art-pct input { width: 92px; }
   button { min-height: 44px; }
-  button.is-small { min-height: 38px; padding: 6px 12px; font-size: 0.9rem; }
+  button.is-small { min-height: 44px; padding: 6px 12px; font-size: 0.9rem; } /* as tall as every other phone control */
   .art-gauge { flex-direction: column; align-items: stretch; margin-bottom: -18px; padding-block: 8px; margin-top: -8px; }
   .art-gauge .art-range { display: grid; grid-template-columns: repeat(3, 1fr); }
   .art-gauge .art-range button { padding: 8px 4px; white-space: nowrap; font-size: 0.92rem; }
