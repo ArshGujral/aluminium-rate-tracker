@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-03",
+ "updatedAt": "2026-12-04",
  "rates": [
   {
    "date": "2026-08-18",
@@ -502,7 +502,7 @@
   },
   {
    "date": "2026-12-03",
-   "mcx": 302.0,
+   "mcx": 302.4,
    "contract": "31 Dec 2026",
    "source": "Dhan",
    "closeType": "last",
@@ -510,5 +510,5 @@
    "high": 303.8
   }
  ],
- "updatedTime": "23:55"
+ "updatedTime": "00:25"
 }
