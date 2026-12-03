@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://alu-quotes.arshsinghgujral.workers.dev; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://db.onlinewebfonts.com; font-src https://db.onlinewebfonts.com; img-src 'self' data:; connect-src 'self' https://alu-quotes.arshsinghgujral.workers.dev; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Aluminium Rate Tracker</title>
 <!-- The Xing-Z website's icon (xing-z-website: public/favicon.svg), with PNG sizes for phones: iPhone and Android tabs,
@@ -17,10 +17,10 @@
 <meta name="theme-color" content="#f3fbfa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#050a0a" media="(prefers-color-scheme: dark)">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"></noscript>
+<link rel="preconnect" href="https://db.onlinewebfonts.com" crossorigin>
+<!-- The Xing-Z website's font (src/index.css), so every page reads the same. It comes in one weight. -->
+<link rel="stylesheet" href="https://db.onlinewebfonts.com/c/08e020de1811ec4489f82d1247a42c09?family=Helvetica+Now+Text" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://db.onlinewebfonts.com/c/08e020de1811ec4489f82d1247a42c09?family=Helvetica+Now+Text"></noscript>
 <style>
 /* Layout: one working column. The rate formula reads left to right as an equation strip
    (MCX close, plus markup, plus tax), then the price chart, supplier quotes, and the daily log. */
@@ -46,8 +46,10 @@
   --glass-edge-strength: 0.7;
   --bar-solid: rgba(243, 251, 250, 0.72);
   --bar-shadow: rgba(20, 70, 62, 0.12);
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Helvetica Now Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Headings and prices: the same face at its one weight with tight tracking, as the website sets its headings.
+     No tabular-nums: this font's fixed-width figures set the decimal point wide ("302 . 45"). */
+  --font-display: var(--font-body);
   --radius: 16px;
 }
 @media (prefers-color-scheme: dark) {
@@ -101,7 +103,7 @@ body {
 .xz-lock-logo { width: 150px; aspect-ratio: 873 / 357; background: var(--xlit); -webkit-mask: url(xingz-logo-white.png) center / contain no-repeat; mask: url(xingz-logo-white.png) center / contain no-repeat; margin-bottom: 6px; }
 .xz-lock-box label { font-size: 0.95rem; color: var(--xmuted); }
 .xz-lock-box input {
-  width: 100%; box-sizing: border-box; text-align: center; font: 600 1.6rem/1 var(--font-display); letter-spacing: 0.45em; padding: 12px 0 12px 0.45em;
+  width: 100%; box-sizing: border-box; text-align: center; font: 400 1.6rem/1 var(--font-display); letter-spacing: 0.45em; padding: 12px 0 12px 0.45em;
   color: var(--xink); background: linear-gradient(180deg, color-mix(in srgb, var(--xink) 7%, transparent), color-mix(in srgb, var(--xink) 2%, transparent)); border: 1px solid var(--xline); border-radius: 12px; outline: none;
   box-shadow: inset 0 1px 0 color-mix(in srgb, white 30%, transparent), inset 0 2px 6px -3px rgba(0, 0, 0, .25);
 }
@@ -159,7 +161,7 @@ a.art-logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px
   box-shadow: inset 0 1px 1px rgba(var(--glass-edge), calc(0.1 * var(--glass-edge-strength))), 0 0 0 1px rgba(var(--fg-rgb), 0.08), 0 10px 30px var(--bar-shadow);
 }
 .art-head h1 {
-  font-family: var(--font-display); font-weight: 600; font-size: 1.7rem; line-height: 1.2;
+  font-family: var(--font-display); font-weight: 400; font-size: 1.7rem; line-height: 1.2; letter-spacing: -0.02em;
   margin: 0; text-wrap: balance;
 }
 .art-sub { color: var(--muted); margin: 0; }
@@ -176,8 +178,8 @@ a.art-logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px
 .art-term + .art-term { border-left: 1px solid var(--line); }
 .art-label { font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
 .art-big {
-  font-family: var(--font-display); font-weight: 600; font-size: 2.1rem; line-height: 1.15;
-  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+  font-family: var(--font-display); font-weight: 400; font-size: 2.1rem; line-height: 1.15; letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 .art-big small { font-size: 0.95rem; font-weight: 500; color: var(--muted); font-family: var(--font-body); }
 .art-term.is-final .art-big { color: var(--accent); }
@@ -260,8 +262,8 @@ button.is-on:hover:not(:disabled), button.is-primary:hover:not(:disabled) { back
 .art-meter-track .z-wait { background: var(--warn-soft); color: var(--warn); border-radius: 0 7px 7px 0; }
 .art-meter-track .m-avg { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--muted); border-radius: 1px; }
 .art-meter-track .m-now { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--surface); }
-.art-meter-ends { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.art-meter-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.art-meter-ends { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
+.art-meter-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.84rem; }
 .art-meter-key > span { display: inline-flex; align-items: center; gap: 6px; }
 .art-meter-key .k-now { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
 .art-meter-key .k-avg { width: 2px; height: 12px; background: var(--muted); }
@@ -274,7 +276,7 @@ button.is-on:hover:not(:disabled), button.is-primary:hover:not(:disabled) { back
 .art-pill.is-hold { color: var(--ink); }
 .art-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .art-stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.art-stat-val { font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.art-stat-val { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; font-size: 1.5rem; line-height: 1.2; }
 .art-log-head, .c-range { display: none; }
 tr.is-closed td { color: var(--muted); }
 tr.is-closed td.c-mcx { text-align: left; }
@@ -290,7 +292,7 @@ table.is-log td.c-date .art-tag.is-mark { display: inline-block; white-space: no
 @media (pointer: coarse) { .art-check { min-height: 44px; } } /* a thumb-sized row on phones, not just the 18px box */
 .art-sec { display: flex; flex-direction: column; gap: 12px; }
 .art-sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
-.art-sec h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; margin: 0; }
+.art-sec h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; letter-spacing: -0.01em; margin: 0; }
 .art-hint { color: var(--muted); font-size: 0.87rem; margin: 0; max-width: 65ch; }
 .art-range { display: flex; flex-wrap: wrap; gap: 6px; }
 .art-gauge { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: -14px; }
@@ -310,11 +312,11 @@ table.is-log td.c-date .art-tag.is-mark { display: inline-block; white-space: no
 }
 .art-chart, .art-chart * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .art-chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
-.art-chart text { font-family: var(--font-body); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.art-chart text { font-family: var(--font-body); font-size: 11px; fill: var(--muted); }
 .art-tip {
   position: absolute; top: 10px; pointer-events: none; background: var(--ink); color: var(--bg);
   border-radius: 7px; padding: 7px 10px; font-size: 0.8rem; line-height: 1.45;
-  font-variant-numeric: tabular-nums; white-space: nowrap;
+  white-space: nowrap;
 }
 .art-tip b { font-weight: 600; }
 .art-empty { color: var(--muted); padding: 26px 14px; text-align: center; margin: 0; }
@@ -338,7 +340,7 @@ table.is-log td.c-date .art-tag.is-mark { display: inline-block; white-space: no
     radial-gradient(farthest-side at 100% 50%, rgba(var(--fg-rgb), 0.22), rgba(var(--fg-rgb), 0)) right / 14px 100% no-repeat scroll,
     var(--surface);
 }
-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table { border-collapse: collapse; width: 100%; }
 th, td { padding: 9px 14px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
 th:first-child, td:first-child, th.is-text, td.is-text { text-align: left; }
 th { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }

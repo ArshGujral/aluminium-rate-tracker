@@ -13,7 +13,7 @@ and a daily log. The owner uses it to cost and negotiate wire purchases. It is a
 
 - `index.html`: the website, served by GitHub Pages at https://arshgujral.github.io/aluminium-rate-tracker/.
   One self-contained file (styles and script inline). It reads `data.json`, and the quotes and markup from the worker after
-  unlock, and refreshes both every 3 minutes. A Content-Security-Policy limits it to its own scripts, Google Fonts and the worker. Colours and glass follow the Xing-Z website; the fonts stay Inter and Space Grotesk.
+  unlock, and refreshes both every 3 minutes. A Content-Security-Policy limits it to its own scripts, the website's font host (db.onlinewebfonts.com) and the worker. Colours, glass, header and font (Helvetica Now Text) follow the Xing-Z website.
 - `data.json`: the rates only (public market data). **Written by the update program.** Edit it by hand only to
   correct a wrong rate, and say so in the commit. Never put quotes or markup in it: the repository is public.
 - `worker/quotes-worker.js`: the Cloudflare Worker at https://alu-quotes.arshsinghgujral.workers.dev/. It checks the
