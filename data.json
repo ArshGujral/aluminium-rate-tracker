@@ -547,13 +547,23 @@
   },
   {
    "date": "2026-12-10",
-   "mcx": 299.85,
+   "mcx": 299.55,
    "contract": "31 Dec 2026",
    "source": "Dhan",
-   "closeType": "last",
+   "closeType": "official",
    "low": 298.7,
    "high": 302.6
+  },
+  {
+   "date": "2026-12-11",
+   "mcx": 297.0,
+   "contract": "31 Dec 2026",
+   "source": "Groww",
+   "closeType": "live",
+   "asOf": "09:25",
+   "low": 296.0,
+   "high": 297.4
   }
  ],
- "updatedTime": "00:25"
+ "updatedTime": "09:25"
 }
