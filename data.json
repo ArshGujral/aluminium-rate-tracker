@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-14",
+ "updatedAt": "2026-12-15",
  "rates": [
   {
    "date": "2026-08-18",
@@ -569,9 +569,9 @@
    "contract": "31 Dec 2026",
    "source": "Dhan",
    "closeType": "last",
-   "low": 293.6,
+   "low": 292.3,
    "high": 301.4
   }
  ],
- "updatedTime": "23:55"
+ "updatedTime": "00:25"
 }
