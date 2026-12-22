@@ -619,7 +619,7 @@
   },
   {
    "date": "2026-12-22",
-   "mcx": 292.3,
+   "mcx": 292.2,
    "contract": "31 Dec 2026",
    "source": "Dhan",
    "closeType": "last",
@@ -627,5 +627,5 @@
    "high": 295.3
   }
  ],
- "updatedTime": "23:47"
+ "updatedTime": "23:55"
 }
