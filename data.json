@@ -628,14 +628,14 @@
   },
   {
    "date": "2026-12-23",
-   "mcx": 290.6,
+   "mcx": 290.0,
    "contract": "31 Dec 2026",
    "source": "Groww",
    "closeType": "live",
-   "asOf": "11:25",
+   "asOf": "11:55",
    "low": 290.0,
    "high": 291.8
   }
  ],
- "updatedTime": "11:25"
+ "updatedTime": "11:55"
 }
