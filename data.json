@@ -664,14 +664,13 @@
   },
   {
    "date": "2026-12-30",
-   "mcx": 267.35,
+   "mcx": 265.75,
    "contract": "29 Jan 2027",
-   "source": "Moneycontrol",
-   "closeType": "live",
-   "asOf": "23:23",
-   "low": 266.55,
-   "high": 272.0
+   "source": "Dhan",
+   "closeType": "last",
+   "low": 265.75,
+   "high": 268.0
   }
  ],
- "updatedTime": "23:25"
+ "updatedTime": "23:55"
 }
