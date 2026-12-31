@@ -673,14 +673,14 @@
   },
   {
    "date": "2026-12-31",
-   "mcx": 266.15,
+   "mcx": 266.55,
    "contract": "29 Jan 2027",
-   "source": "Groww",
+   "source": "Moneycontrol",
    "closeType": "live",
-   "asOf": "16:53",
-   "low": 266.1,
-   "high": 266.15
+   "asOf": "17:06",
+   "low": 265.7,
+   "high": 275.95
   }
  ],
- "updatedTime": "16:55"
+ "updatedTime": "17:06"
 }
