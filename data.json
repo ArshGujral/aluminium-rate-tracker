@@ -675,12 +675,11 @@
    "date": "2026-12-31",
    "mcx": 266.15,
    "contract": "29 Jan 2027",
-   "source": "Groww",
-   "closeType": "live",
-   "asOf": "17:00",
+   "source": "Dhan",
+   "closeType": "last",
    "low": 266.1,
    "high": 266.15
   }
  ],
- "updatedTime": "22:25"
+ "updatedTime": "23:55"
 }
