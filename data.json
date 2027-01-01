@@ -682,14 +682,14 @@
   },
   {
    "date": "2027-01-01",
-   "mcx": 265.55,
+   "mcx": 265.5,
    "contract": "29 Jan 2027",
    "source": "Groww",
    "closeType": "live",
-   "asOf": "12:51",
+   "asOf": "13:22",
    "low": 264.15,
    "high": 265.9
   }
  ],
- "updatedTime": "12:55"
+ "updatedTime": "13:25"
 }
